@@ -1,0 +1,58 @@
+{
+  "id": "1772603",
+  "name": "minsu",
+  "font_family": "iconfont",
+  "css_prefix_text": "layui-icon-extend",
+  "description": "蜂鸟民宿",
+  "glyphs": [
+    {
+      "icon_id": "693717",
+      "name": "房源管理",
+      "font_class": "fangyuanguanli",
+      "unicode": "e689",
+      "unicode_decimal": 59017
+    },
+    {
+      "icon_id": "1111477",
+      "name": "订单管理",
+      "font_class": "dingdanguanli",
+      "unicode": "e65d",
+      "unicode_decimal": 58973
+    },
+    {
+      "icon_id": "3590958",
+      "name": "文章管理",
+      "font_class": "wenzhangguanli",
+      "unicode": "e634",
+      "unicode_decimal": 58932
+    },
+    {
+      "icon_id": "4397459",
+      "name": "代理商",
+      "font_class": "dailishang",
+      "unicode": "e628",
+      "unicode_decimal": 58920
+    },
+    {
+      "icon_id": "6805254",
+      "name": "系统设置维修系列",
+      "font_class": "Settings-Help",
+      "unicode": "e931",
+      "unicode_decimal": 59697
+    },
+    {
+      "icon_id": "6890003",
+      "name": "用户管理",
+      "font_class": "yonghuguanli",
+      "unicode": "e686",
+      "unicode_decimal": 59014
+    },
+    {
+      "icon_id": "12938527",
+      "name": "系统配置",
+      "font_class": "xitongpeizhi",
+      "unicode": "e607",
+      "unicode_decimal": 58887
+    }
+  ]
+}

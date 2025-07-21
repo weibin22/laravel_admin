@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Admin\Actions;
+
+use App\Services\CurlClass;
+use App\Services\UrlsClass;
+use Dcat\Admin\Actions\Action;
+use Dcat\Admin\Actions\Response;
+
+/**
+ * 下载导入模板
+ * Class DownloadTemplate
+ *
+ * @package App\Admin\Actions
+ */
+class ProjectRefreshTemplate extends Action
+{
+    /**
+     * @return string
+     */
+    protected $title = '<button class="btn btn-danger">更新数据</button>';
+
+
+    /**
+     * Handle the action request.
+     *
+     * @return Response
+     */
+    public function handle()
+    {
+        $url = UrlsClass::$admin_refresh_handle;
+        (new CurlClass())->curl($url, [
+            "pwd" => 1489456489156,
+            "type" => 'project',
+            "tiaoshi" => 'qwerasdf'
+        ]);
+        return $this->response()->success('操作成功。')->refresh();
+    }
+
+}
