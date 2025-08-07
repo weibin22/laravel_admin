@@ -221,7 +221,10 @@ EOT;
                 $form->select('consume_type', "消耗类型")->options(ShoppingModel::$otherTypeMap)->load('consume_id', 'shopping_lst/good_other_info');
                 $form->select('consume_id', "消耗信息");
                 $form->number('consume_number', "消耗数量")->default(0)->min(0)->max(99999999999);
-
+            })->tab('是否可积分支付', function (Form $form) {
+                $form->radio('points_useable', "是否可积分支付")->options(ShoppingModel::$isPointsUseableMap)->default(ShoppingModel::IS_POINTS_USEABLE_NO)->required();
+                $form->number('points_amount', "积分支付价格")->default(0)->min(0)->max(99999999999);
+                $form->number('points_percent', "积分支付最大比例")->default(0)->min(0)->max(100)->help("百分比，0-100");
             });;
 
             $form->hidden("name");

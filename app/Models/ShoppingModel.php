@@ -25,6 +25,13 @@ class ShoppingModel extends BaseModel
         self::STATUS_YES=>'开启'
     ];
 
+    //是否可积分支付
+    const IS_POINTS_USEABLE_NO = 0;
+    const IS_POINTS_USEABLE_YES = 1;
+    public static $isPointsUseableMap = [
+        self::IS_POINTS_USEABLE_NO => '否',
+        self::IS_POINTS_USEABLE_YES => '是'
+    ];
 }
 
 ?>
