@@ -110,10 +110,7 @@ EOT;
                 $filter->like("consume_name", "消耗名字");
                 $filter->equal("type", "活动类型")->select(ExchangeModel::$typeMap);
                 $filter->equal("status", "状态")->select(ExchangeModel::$statusMap);
-
             });
-            
-
         });
     }
 
@@ -197,7 +194,7 @@ EOT;
             })->customFormat(function ($paths) {
                 return date("Y-m-d H:i:s", $paths);
             })->help("结束时间")->required();
-            $form->datetime('end_at_at', "结束时间")->saving(function ($v) {
+            $form->datetime('end_at', "结束时间")->saving(function ($v) {
                 return strtotime($v);
             })->customFormat(function ($paths) {
                 return date("Y-m-d H:i:s", $paths);
