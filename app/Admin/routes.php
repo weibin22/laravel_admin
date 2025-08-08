@@ -262,6 +262,8 @@ Route::group([
     //白名单列表
     $router->resource('shopping_white_user_lst', ShoppingWhiteUserController::class);
 
+    //实物
+    $router->resource('goods_lst', PhysicalGoodController::class);
 
 
     /***************************************************************************************/
