@@ -4,7 +4,9 @@ namespace App\Admin\Controllers;
 
 use App\Admin\Actions\OfficialPictureRefreshTemplate;
 use App\Admin\Actions\ShoppingRefreshTemplate;
+use App\Models\BaseModel;
 use App\Models\BoxModel;
+use App\Models\PhysicalGoodModel;
 use App\Models\PictureModel;
 use App\Models\PropModel;
 use App\Models\SeriesModel;
@@ -16,6 +18,7 @@ use Dcat\Admin\Grid;
 use Dcat\Admin\Http\Controllers\AdminController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ShoppingController extends BaseController
 {
@@ -162,6 +165,11 @@ EOT;
                             ->query()
                             ->where("id", "=", $form->other_id)
                             ->first(['name', 'image']);
+                    } elseif ($form->other_type == ShoppingModel::OHTER_TYPE_GOODS) {
+                        $good_info = (new PhysicalGoodModel())
+                            ->query()
+                            ->where("id", "=", $form->other_id)
+                            ->first(['name',  DB::raw('cover_image as image')]);
                     } else {
                         return $form->response()->error("类型错误");
                     }
@@ -253,6 +261,8 @@ EOT;
             $data = $public_service->box_info();
         } elseif ($type == 4) {  //PFP
             $data = $public_service->pfp_info();
+        } elseif ($type == BaseModel::OHTER_TYPE_GOODS) { //实物
+            $data = $public_service->goods_info();
         } else {
             $data = [];
         }

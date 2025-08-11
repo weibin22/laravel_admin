@@ -106,12 +106,14 @@ class BaseModel extends Model
     const OTHER_TYPE_PFP = 4;
     const OTHER_TYPE_PROJECT = 5;
     const OTHER_TYPE_SHOPPING = 6;
+    const OHTER_TYPE_GOODS = 8;
     const OTHER_TYPE_TREND = 20;
     public static $otherTypeMap = [
         self::OTHER_TYPE_PICTURE => '数字藏品',
         self::OTHER_TYPE_PROP => '道具',
         self::OTHER_TYPE_BOX => '盒子',
         self::OTHER_TYPE_PFP => 'PFP',
+        self::OHTER_TYPE_GOODS => '实物',
         self::OTHER_TYPE_PROJECT => '项目',
         self::OTHER_TYPE_SHOPPING => '官方商城',
         self::OTHER_TYPE_TREND => '动态',

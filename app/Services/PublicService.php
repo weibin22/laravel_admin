@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AdTypeModel;
 use App\Models\BoxModel;
 use App\Models\PfpModel;
+use App\Models\PhysicalGoodModel;
 use App\Models\PictureModel;
 use App\Models\PropModel;
 use App\Models\ShopModel;
@@ -81,6 +82,25 @@ class PublicService
             ->get(['id', 'name as text'])
             ->toArray();
         return array_column($pfp_info, null, "id");
+    }
+
+    /**
+     * @Notes: 获取实物商品
+     * @Interface goods_info
+     * @param
+     * @return void
+     * @author cwb <weibin22@126.com>
+     * @DateTime 2025-08-11
+     */
+    public function goods_info()
+    {
+        $goods_info = (new PhysicalGoodModel())
+            ->query()
+            ->where(['status' => PhysicalGoodModel::STATUS_ON])
+            ->orderByDesc('id')
+            ->get(['id', 'name as text'])
+            ->toArray();
+        return array_column($goods_info, null, "id");
     }
 
     /**

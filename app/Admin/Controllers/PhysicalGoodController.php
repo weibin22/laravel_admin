@@ -21,7 +21,7 @@ class PhysicalGoodController extends BaseController
             $grid->column('name')->editable();
             $grid->column('cover_image')->image("", 100, 100);
             $grid->column('description');
-            $grid->column('status');
+            $grid->column("status", "状态")->select(PhysicalGoodModel::$statusMap);
             $grid->column('created_at');
             $grid->column('updated_at')->display(function ($val) {
                 return date("Y-m-d H:i:s", $val);
