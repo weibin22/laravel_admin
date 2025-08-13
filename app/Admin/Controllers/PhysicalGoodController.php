@@ -21,7 +21,8 @@ class PhysicalGoodController extends BaseController
             $grid->column('name')->editable();
             $grid->column('cover_image')->image("", 100, 100);
             $grid->column('description');
-            $grid->column("status", "状态")->select(PhysicalGoodModel::$statusMap);
+            $grid->column("status", "状态")->switch();
+            // $grid->column("status", "状态")->select(PhysicalGoodModel::$statusMap);
             $grid->column('created_at');
             $grid->column('updated_at')->display(function ($val) {
                 return date("Y-m-d H:i:s", $val);
@@ -65,6 +66,7 @@ class PhysicalGoodController extends BaseController
             $form->display('id');
             $form->text('name');
             $form->image('cover_image')->uniqueName()->autoUpload()->url('public_lst/upload_info')->maxSize(5000)->required();
+            // $form->multipleImage('cover_image')->uniqueName()->autoUpload()->url('public_lst/upload_info')->maxSize(5000)->required()->sortable();
             $form->editor('description')->imageUrl('public_lst/upload_info')->required();
             $form->select('status', "状态")->options(PhysicalGoodModel::$statusMap)->default(PhysicalGoodModel::STATUS_ON)->required();
             (new PublicController())->public_form($form);
