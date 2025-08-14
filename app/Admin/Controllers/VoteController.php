@@ -18,9 +18,9 @@ class VoteController extends BaseController
         return Grid::make(new VoteModel(), function (Grid $grid) {
             $grid->column('id', 'ID')->sortable();
             $grid->column('title', '投票标题');
-            $grid->column('is_multiple', '是否多选')->display(function ($value) {
-                return $value ? '是' : '否';
-            });
+            // $grid->column('is_multiple', '是否多选')->display(function ($value) {
+            //     return $value ? '是' : '否';
+            // });
             $grid->column('start_time', '开始时间')->display(function ($value) {
                 return date('Y-m-d H:i:s', $value);
             });
@@ -100,7 +100,8 @@ class VoteController extends BaseController
             $form->text('title', '投票标题')->required();
             $form->editor('content', "正文")->imageUrl('public_lst/upload_info')->imageDirectory("picture/story")->required();
             $form->multipleImage('images', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info')->required()->saveAsString();
-            $form->switch('is_multiple', '是否多选')->default(0);
+            // $form->switch('is_multiple', '是否多选')->default(0);
+            $form->hidden('is_multiple', '是否多选')->default(0);
             $form->datetime('start_time', '开始时间')->saving(function ($v) {
                     return strtotime($v);
                 })->customFormat(function ($paths) {
@@ -129,7 +130,7 @@ class VoteController extends BaseController
                 }
                 $form->updated_at = time();
             });
-        })->with(['options']); // 预加载 options 关联数据;
+        }); // 预加载 options 关联数据;
     }
 
     private function picturInfo()  {
