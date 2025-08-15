@@ -1,21 +1,24 @@
 <?php
+
 namespace App\Admin\Controllers;
-use App\Models\InkVote;
+
 use App\Models\PictureModel;
 use App\Models\VoteModel;
 use App\Models\VoteOptionModel;
-use App\Services\PublicService;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
+use Dcat\Admin\Grid\Tools;
+use Dcat\Admin\Widgets\Button;
 use Dcat\Admin\Show;
-use SebastianBergmann\Type\VoidType;
+
 
 class VoteController extends BaseController
 {
     protected $title = "投票";
     protected function grid()
     {
-        return Grid::make(new VoteModel(), function (Grid $grid) {
+        $picture_info = $this->picturInfo();
+        return Grid::make(VoteModel::with('options'), function (Grid $grid) use ($picture_info) {
             $grid->column('id', 'ID')->sortable();
             $grid->column('title', '投票标题');
             // $grid->column('is_multiple', '是否多选')->display(function ($value) {
@@ -27,14 +30,40 @@ class VoteController extends BaseController
             $grid->column('end_time', '结束时间')->display(function ($value) {
                 return date('Y-m-d H:i:s', $value);
             });
-            $grid->column('need_extra', '需要藏品')->display(function ($value) {
-                return $value ? '是' : '否';
+            $grid->column('extra_id', '需持有藏品')->display(function ($value) use ($picture_info) {
+                return empty($value) ? "不需要" : $picture_info[$value];
             });
-            $grid->column('options', '投票选项')->display(function ($options) {
-            // $options 是 hasMany 返回的数组
-            $textList = collect($options)->pluck('option_text')->toArray();
-            return implode(' | ', $textList); // 用 | 分隔显示
-        });
+            //     $grid->column('options', '投票选项')->display(function ($options) {
+            //     // $options 是 hasMany 返回的数组
+            //     $textList = collect($options)->pluck('option_text')->toArray();
+            //     return implode(' | ', $textList); // 用 | 分隔显示
+            // });
+
+            $grid->column('options', '投票统计')->display(function ($options) { //闭包第一个参数就是 列的值
+                if (!$options || count($options) == 0) return '暂无选项';
+
+                // 找出最大票数，方便计算百分比
+                $maxVotes = collect($options)->max('vote_count');
+
+                $html = '<div style="width:100%;">';
+                foreach ($options as $option) {
+                    $text = htmlspecialchars($option['option_text']);
+                    $votes = $option['vote_count'];
+                    $percent = $maxVotes > 0 ? ($votes / $maxVotes) * 100 : 0;
+
+                    $html .= '<div style="margin-bottom:4px;">';
+                    $html .= "<div style='float:left;width:100px;'>{$text} ({$votes})</div>";
+                    $html .= "<div style='display:inline-block;height:16px;background:#1890ff;width:{$percent}%;'></div>";
+                    $html .= '<div style="clear:both;"></div>';
+                    $html .= '</div>';
+                }
+                $html .= '</div>';
+
+                return $html;
+            });
+
+
+
             $grid->column('created_at', '创建时间');
             // ->display(function ($value) {
             //     return date('Y-m-d H:i:s', $value);
@@ -43,60 +72,51 @@ class VoteController extends BaseController
             $grid->filter(function (Grid\Filter $filter) {
                 $filter->like('title', '投票标题');
             });
+
+            // $grid->disableCreateButton();   //新建
+            // $grid->disableActions();    //禁止操作
+            $grid->disableRowSelector();    //禁止操作
+            $grid->disableDeleteButton();   //删除
+            // $grid->disableViewButton();     //查看
+            $grid->disableEditButton();     //编辑
         });
     }
 
-    // protected function detail($id)
-    // {
-    //     $vote = VoteModel::with('options')->findOrFail($id);
-    //     return Show::make($id, $vote, function (Show $show) use($id){
-    //         $show->field('id', 'ID');
-    //         $show->field('title', '投票标题');
-    //         $show->field('content', '正文');
-    //         $show->field('images', '图片')->image();
-    //         $show->field('is_multiple', '是否多选')->as(function ($value) {
-    //             return $value ? '是' : '否';
-    //         });
-    //         $show->field('start_time', '开始时间')->as(function ($value) {
-    //             return date('Y-m-d H:i:s', $value);
-    //         });
-    //         $show->field('end_time', '结束时间')->as(function ($value) {
-    //             return date('Y-m-d H:i:s', $value);
-    //         });
-    //         $show->field('need_extra', '需要藏品')->as(function ($value) {
-    //             return $value ? '是' : '否';
-    //         });
-    //         $show->field('extra_id', '藏品ID');
-    //         $show->field('created_at', '创建时间');
-    //         $show->field('updated_at', '更新时间');
-    //         // 显示关联的投票选项
-    //         // $show->relation('options', '投票选项', function ($model) {
-    //         //     return Grid::make($model, function (Grid $grid) {
-    //         //         $grid->column('id', '选项ID');
-    //         //         $grid->column('option_text', '选项内容');
-    //         //         $grid->column('content', '选项内容');
-    //         //         $grid->column('vote_count', '投票数');
-    //         //         $grid->disableActions();
-    //         //         $grid->disableCreateButton();
-    //         //     });
-    //         // });
-    //         // 手动加载 options 数据
-    //     $show->relation('options', '投票选项', function ($model) use ($id) {
-    //         return Grid::make(VoteOptionModel::where('vote_id', $id), function (Grid $grid) {
-    //             $grid->column('id', '选项ID');
-    //             $grid->column('option_text', '选项内容');
-    //             $grid->column('vote_count', '投票数');
-    //             $grid->disableActions();
-    //             $grid->disableCreateButton();
-    //         });
-    //     });
+    protected function detail($id)
+    {
+        return Show::make($id, VoteModel::with('options'), function (Show $show) {
+            // 禁止顶部编辑按钮
+            $show->disableEditButton();
 
-    //     });
-    // }
+            // 禁止顶部删除按钮
+            $show->disableDeleteButton();
+            $show->field('id', 'ID');
+            $show->field('title', '投票标题');
+            $show->field('content', '正文');
+            $show->field('images', '图片')->image();
+            $show->field('start_time', '开始时间')->as(fn($v) => date('Y-m-d H:i:s', $v));
+            $show->field('end_time', '结束时间')->as(fn($v) => date('Y-m-d H:i:s', $v));
+            //
+            $show->field('need_extra', '需要藏品');
+            $show->field('extra_id', '藏品ID');
+
+            // 这里用 Show\Relation 来渲染 hasMany 关联
+            $show->relation('options', '投票选项', function ($model) {
+                return new Grid(VoteOptionModel::where('vote_id', $model->id), function (Grid $grid) {
+                    $grid->column('option_text', '选项内容');
+                    $grid->column('image', '图片')->image('', 80, 80);
+                    $grid->column('vote_count', '票数');
+                    $grid->column('created_at', '创建时间');
+                    //->display(fn($v) => date('Y-m-d H:i:s', $v))
+                });
+            });
+        });
+    }
+
 
     protected function form()
     {
-        return Form::make(new VoteModel(), function (Form $form) {
+        return Form::make(VoteModel::with('options'), function (Form $form) {
             $form->text('title', '投票标题')->required();
             $form->editor('content', "正文")->imageUrl('public_lst/upload_info')->imageDirectory("picture/story")->required();
             $form->multipleImage('images', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info')->required()->saveAsString();
@@ -130,7 +150,7 @@ class VoteController extends BaseController
                 }
                 $form->updated_at = time();
             });
-        }); // 预加载 options 关联数据;
+        });
     }
 
     private function picturInfo()  {

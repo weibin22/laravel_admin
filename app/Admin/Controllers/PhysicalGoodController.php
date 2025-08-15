@@ -27,7 +27,8 @@ class PhysicalGoodController extends BaseController
             $grid->column('updated_at')->display(function ($val) {
                 return date("Y-m-d H:i:s", $val);
             });
-
+            $grid->disableDeleteButton();
+            $grid->disableRowSelector();
             $grid->filter(function (Grid\Filter $filter) {
                 $filter->equal('id');
 
