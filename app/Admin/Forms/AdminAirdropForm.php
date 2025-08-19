@@ -28,7 +28,7 @@ class AdminAirdropForm extends Form
 
         $time = time();
         foreach($data['Sheet1'] as $key=>$val){
-            if($key>3){
+            if ($key >= 3) {
                 $val['created_at'] = $time;
                 $good_info[] = $val;
             }
