@@ -98,7 +98,7 @@ class VoteController extends BaseController
             $show->field('end_time', '结束时间')->as(fn($v) => date('Y-m-d H:i:s', $v));
             //
             $show->field('need_extra', '需要藏品');
-            $show->field('extra_id', '藏品ID');
+            $show->field('extra_id', '藏品ID')->using($this->picturInfo());   // 映射 id => 名称;
 
             // 这里用 Show\Relation 来渲染 hasMany 关联
             $show->relation('options', '投票选项', function ($model) {
@@ -108,6 +108,7 @@ class VoteController extends BaseController
                     $grid->column('vote_count', '票数');
                     $grid->column('created_at', '创建时间');
                     //->display(fn($v) => date('Y-m-d H:i:s', $v))
+                    $grid->disableActions();
                 });
             });
         });
