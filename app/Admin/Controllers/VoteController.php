@@ -97,7 +97,8 @@ class VoteController extends BaseController
             $show->field('start_time', '开始时间')->as(fn($v) => date('Y-m-d H:i:s', $v));
             $show->field('end_time', '结束时间')->as(fn($v) => date('Y-m-d H:i:s', $v));
             //
-            $show->field('need_extra', '需要藏品');
+            $show->field('need_extra', '是否需要藏品')->bool();
+            $show->field('allow_multi_vote', '是否一人多')->bool();
             $show->field('extra_id', '藏品ID')->using($this->picturInfo());   // 映射 id => 名称;
 
             // 这里用 Show\Relation 来渲染 hasMany 关联
@@ -133,8 +134,9 @@ class VoteController extends BaseController
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
                 })->required();
-            $form->switch('need_extra', '需要藏品')->default(0);
-            $form->select('extra_id', '藏品ID')->options($this->picturInfo());
+            $form->switch('need_extra', '需要藏品')->default(0)->help("是否需要持有藏品才能投票");
+            $form->switch('allow_multi_vote', '是否一人多票')->default(0)->help('在需要藏品项选中时，配置此项，此项激活表示用户最多可投持有藏品数量的票数');
+            $form->select('extra_id', '藏品ID')->options($this->picturInfo())->default(0)->help('在需要藏品项选中时，配置此项有效');
             $form->hidden('created_at')->value(time());
             $form->hidden('updated_at')->value(time());
 
@@ -161,7 +163,11 @@ class VoteController extends BaseController
             ->orderByDesc('id')
             ->get(['id', 'name as text'])
             ->toArray();
-        return array_column($picture_info,"text","id");
+
+        $data = array_column($picture_info, "text", "id");
+        //增加个任意藏品选项
+        $data[0] = "任意藏品";
+        return $data;
 
     }
 }
