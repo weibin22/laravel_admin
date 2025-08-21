@@ -16,7 +16,7 @@ class UrlsClass
     public static $admin_refresh_handle = self::BASE_URL_PAY . "admin_refresh_handle";
 
 
-
+    /* 据说都没有用到了
     //重置合成数量
     public static $admin_synthesis_refresh_handle = "https://pay.ink-uni.com/api/synthesis_number_refresh_handle";
     //重置分解数量
@@ -44,5 +44,5 @@ class UrlsClass
     //用户图片上链
     public static $picture_user_lian_address = "https://api.fgreht.aykji.cn/index/index_up_lian";
     //图片二级市场下架
-    public static $picture_trade_pull = "https://api.cdrs.aykji.cn/index/admin_picture_Pull";
+    public static $picture_trade_pull = "https://api.cdrs.aykji.cn/index/admin_picture_Pull"; */
 }
