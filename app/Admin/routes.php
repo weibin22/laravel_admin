@@ -380,4 +380,11 @@ Route::group([
     $router->resource('vote_whitelist_lst', VoteWhitelistController::class);
     $router->get('vote_lst/picture_info', "VoteController@picturInfo");
     $router->resource('vote_lst', VoteController::class);
+
+    /***************************************************************************************/
+    /****************************      通行证管理       ***************************************/
+    /**************************************************************************************/
+    $router->get('passport_lst/reward_options', "PassportController@rewardOptions");
+    //通行证列表
+    $router->resource('passport_lst', PassportController::class);
 });
