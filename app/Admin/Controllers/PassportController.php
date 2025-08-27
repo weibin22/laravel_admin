@@ -3,7 +3,9 @@
 namespace App\Admin\Controllers;
 
 use App\Models\BoxModel;
+use App\Models\PassportLevelModel;
 use App\Models\PassportModel;
+use App\Models\PassportRewardModel;
 use App\Models\PictureModel;
 use App\Models\PropModel;
 use Dcat\Admin\Admin;
@@ -11,23 +13,50 @@ use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Show;
 use Illuminate\Http\Request;
-
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 class PassportController extends BaseController
 {
     protected function grid(): Grid
     {
-        return Grid::make(PassportModel::with('levels.rewards'), function (Grid $grid) {
-            $grid->column('id')->sortable();
-            $grid->column('title');
-            $grid->column('season');
-            $grid->column('price')->display(fn($v) => "¥$v");
-            $grid->column('image')->image();
-            $grid->column('start_time')->display(fn($v) => date('Y-m-d H:i:s', $v));
-            $grid->column('end_time')->display(fn($v) => date('Y-m-d H:i:s', $v));
-            $grid->column('levels', '等级')->display(function ($levels) {
-                return collect($levels)->pluck('level')->implode(', ');
+        return Grid::make(new PassportModel(), function (Grid $grid) {
+            // 预加载嵌套关系
+            $grid->model()->with(['levels.rewards']);
+
+            $grid->column('id', 'ID');
+            $grid->column('title', '通行证名称');
+            $grid->column('season', '赛季号');
+            $grid->column('price', '售价');
+            $grid->column('image', '封面图片')->image();
+            $grid->column('type', '类型')->display(function ($type) {
+                return $type == 1 ? '大众通行证' : '高级通行证';
             });
-            $grid->disableViewButton();
+            $grid->column('status', '状态')->display(function ($status) {
+                return $status == 1 ? '启用' : '未启用';
+            });
+            $grid->column('start_time', '开始时间')->display(function ($value) {
+                return Carbon::createFromTimestamp($value)->toDateTimeString();
+            });
+            $grid->column('end_time', '结束时间')->display(function ($value) {
+                return Carbon::createFromTimestamp($value)->toDateTimeString();
+            });
+            $grid->column('levels', '等级数')->display(function ($levels) {
+                return count($levels);
+            });
+            // $grid->column('rewards', '奖励数')->display(function ($levels) {
+            //     $count = 0;
+            //     foreach ($levels as $level) {
+            //         $count += count($level->rewards);
+            //     }
+            //     return $count;
+            // });
+            $grid->column('created_at', '创建时间')->display(function ($val) {
+                return $val->format('Y-m-d H:i:s');
+            });
+            $grid->column('updated_at', '更新时间')->display(function ($value) {
+                return $value->format('Y-m-d H:i:s');
+            });
         });
     }
 
@@ -35,106 +64,157 @@ class PassportController extends BaseController
     {
         return Form::make(PassportModel::with('levels.rewards'), function (Form $form) {
 
-            // 通行证基础信息
-            $form->text('title', '通行证名')->required();
-            $form->number('season', '赛季号')->required();
-            $form->decimal('price', '价格')->required();
-            $form->image('image', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info')->required();
-            $form->datetime('start_time', '开始时间')->saving(function ($v) {
-                return strtotime($v);
-            })->customFormat(function ($paths) {
-                return date("Y-m-d H:i:s", $paths);
-            })->required();
-            $form->datetime('end_time', '结束时间')->saving(function ($v) {
-                return strtotime($v);
-            })->customFormat(function ($paths) {
-                return date("Y-m-d H:i:s", $paths);
-            })->required();
+            // 保存前调试
+            $form->saving(function (Form $form) {
+                Log::info('Form input data before processing:', [
+                    'all' => $form->input(),
+                    'levels' => $form->input('levels'),
+                    'model_id' => $form->model()->exists ? $form->model()->id : 'not saved yet',
+                ]);
+            });
 
-            $form->hidden('created_at')->value(time());
-            $form->hidden('updated_at')->value(time());
+            // 通行证基础信息（保留你原来的时间字段逻辑）
+            $form->text('title', '通行证名')->required()->rules('string|max:100');
+            $form->number('season', '赛季号')->required()->rules('integer|min:1');
+            $form->decimal('price', '价格')->required()->rules('numeric|min:0');
+            $form->image('image', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info');
+            $form->datetime('start_time', '开始时间')
+                ->customFormat(function ($v) {
+                    return $v ? date('Y-m-d H:i:s', $v) : '';
+                })
+                ->saving(function ($v) {
+                return strtotime($v);
+                })
+                ->required()
+                ->rules('date');
+            $form->datetime('end_time', '结束时间')
+                ->customFormat(function ($v) {
+                    return $v ? date('Y-m-d H:i:s', $v) : '';
+                })
+                ->saving(function ($v) {
+                return strtotime($v);
+                })
+                ->required()
+                ->rules('date|after:start_time');
+            $form->select('type', '类型')->options(PassportModel::TYPE_INFO)->required()->rules('in:1,2');
+            $form->hidden('status')->value(1);
 
             // 等级关联
             $form->hasMany('levels', '等级', function (Form\NestedForm $levelForm) {
-                $levelForm->number('level','等级')->required();
-                $levelForm->number('exp_required','需要经验')->required();
+                $levelForm->number('level', '等级')->required()->rules('integer|min:1');
+                $levelForm->number('exp_required', '需要经验')->required()->rules('integer|min:0');
 
-                // 奖励关联
+                // 奖励关联（useTable 保留你原来的 JS 触发逻辑）
                 $levelForm->hasMany('rewards', '奖励', function (Form\NestedForm $rewardForm) {
                     $rewardForm->select('reward_category', '类型')
-                        ->options([
-                            1 => '藏品',
-                            2 => '道具',
-                            3 => '盲盒',
-                            4 => '每月优先购次数',
-                            5 => '手续费折扣'
-                        ])
-                        ->attribute('class', 'reward-category') // 加 class
-                        ->required();
-
+                        ->options(PassportRewardModel::TYPE_INFO)
+                        ->attribute('class', 'reward-category')
+                        ->required()->rules('in:1,2,3,4,5');
                     $rewardForm->select('reward_ref_id', '奖励')
                         ->options([])
-                        ->attribute('class', 'reward-ref') // 加 class
-                        ->required();
-
-                    $rewardForm->number('reward_amount', '数量')->default(1)->required();
-                })->useTable(); // 使用表格样式
+                        ->attribute('class', 'reward-ref')
+                        ->required()->rules('integer|min:1');
+                    $rewardForm->number('reward_amount', '数量')->default(1)->required()->rules('integer|min:1');
+                })->useTable();
+                // levelForm saved 钩子，内层 rewards 保存
             });
 
-            // 注入自定义 JS
+            // 外层 saved 钩子，手动保存 rewards
+            $form->saved(function (Form $form) {
+                $passportId = $form->getKey(); // 当前 Passport ID
+                $passport = PassportModel::with('levels.rewards')->find($passportId);
+                $levels = $passport->levels; // 真实 Eloquent Collection
+                dd($levels->toArray());
+                $levelsInput = collect($form->input('levels'))->values();
+                dd($form->model());
+
+                foreach ($levelsInput as $levelInput) {
+                    if (isset($levelInput['_remove_']) && $levelInput['_remove_'] == 1) continue;
+
+                    if (!empty($levelInput['id'])) {
+                        // 编辑已有 level
+                        $level = PassportLevelModel::find($levelInput['id']);
+                        $level->update([
+                            'level' => $levelInput['level'] ?? 1,
+                            'exp_required' => $levelInput['exp_required'] ?? 0,
+                        ]);
+                    } else {
+                        // 新增 level
+                        $level = PassportLevelModel::create([
+                            'passport_id' => $passportId,
+                            'level' => $levelInput['level'] ?? 1,
+                            'exp_required' => $levelInput['exp_required'] ?? 0,
+                        ]);
+                    }
+
+                    // 保存 rewards
+                    $rewardsInput = $levelInput['rewards'] ?? [];
+                    foreach ($rewardsInput as $rewardData) {
+                        if (isset($rewardData['_remove_']) && $rewardData['_remove_'] == 1) continue;
+
+                        if (!empty($rewardData['id'])) {
+                            // 编辑已有 reward
+                            PassportRewardModel::find($rewardData['id'])->update([
+                                'level_id'        => $level->id,
+                                'reward_category' => $rewardData['reward_category'] ?? null,
+                                'reward_ref_id'   => $rewardData['reward_ref_id'] ?? null,
+                                'reward_amount'   => $rewardData['reward_amount'] ?? 1,
+                            ]);
+                        } else {
+                            // 新增 reward
+                            PassportRewardModel::create([
+                                'level_id'        => $level->id,
+                                'reward_category' => $rewardData['reward_category'] ?? null,
+                                'reward_ref_id'   => $rewardData['reward_ref_id'] ?? null,
+                                'reward_amount'   => $rewardData['reward_amount'] ?? 1,
+                            ]);
+                        }
+                    }
+                }
+            });
+
+            // 注入自定义 JS（保留你原来的联动逻辑）
             $form->html('
 <script>
+function debounce(fn, wait) {
+    let timeout;
+    return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn.apply(this, args), wait);
+    };
+}
 function bindRewardCategoryChange() {
-    $(document).off("change.rewardCategory").on("change.rewardCategory", "select[class*=\'field_reward_category\']", function() {
+    console.log("绑定 change 事件");
+    $(document).off("change.rewardCategory").on("change.rewardCategory", "select[class*=\'field_reward_category\'], select[class*=\'field-reward_category\']", debounce(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
         var $row = $(this).closest("tr");
         var category = $(this).val();
         console.log("change事件触发，category=", category);
-        var $rewardSelect = $row.find("select[class*=\'field_reward_ref_id\']");
+        var $rewardSelect = $row.find("select[class*=\'field_reward_ref_id\'], select[class*=\'field-reward_ref_id\']");
         $rewardSelect.empty().append("<option value=\'\'>加载中...</option>");
-        if (!category) return;
-        fetch("/admin/passport_lst/reward_options?q=" + category)
-          .then(response => response.json())
-          .then(function(data) {
-            $rewardSelect.empty();
-            $.each(data, function(_, item) {
-              $rewardSelect.append($("<option>").val(item.id).text(item.text));
+        if (!category) {
+            $rewardSelect.empty().append("<option value=\'\'>请选择</option>");
+            return;
+        }
+        fetch("/admin/passport_lst/reward_options?q=" + encodeURIComponent(category), { method: "GET" })
+            .then(response => response.json())
+            .then(function(data) {
+                $rewardSelect.empty().append("<option value=\'\'>请选择</option>");
+                $.each(data, function(_, item) {
+                    $rewardSelect.append($("<option>").val(item.id).text(item.text));
+                });
+            })
+            .catch(error => {
+                console.error("加载奖励选项失败:", error);
+                $rewardSelect.empty().append("<option value=\'\'>加载失败</option>");
             });
-          });
-    });
+    }, 300));
 }
 bindRewardCategoryChange();
 $(document).on("pjax:complete", bindRewardCategoryChange);
 </script>
 ');
-            /*  Admin::script(<<<'JS'
-function bindRewardCategoryChange() {
-    $(document).off("change.rewardCategory").on("change.rewardCategory", "select.field_reward_category", function() {
-        var $row = $(this).closest("tr");
-        var category = $(this).val();
-        console.log("change事件触发，category=", category);
-        var $rewardSelect = $row.find("select.field_reward_ref_id");
-        $rewardSelect.empty().append("<option value=''>加载中...</option>");
-        // $.get("/admin/passport_lst/reward_options", {q: category}, function(data) {
-        //     $rewardSelect.empty();
-        //     $.each(data, function(_, item) {
-        //         $rewardSelect.append($("<option>").val(item.id).text(item.text));
-        //     });
-        // });
-        console.log("准备发起fetch请求，category=", category);
-if (!category) return;
-fetch("/admin/passport_lst/reward_options?q=" + category)
-  .then(response => response.json())
-  .then(data => {
-    $rewardSelect.empty();
-    $.each(data, function(_, item) {
-      $rewardSelect.append($("<option>").val(item.id).text(item.text));
-    });
-  });
-    });
-}
-bindRewardCategoryChange();
-$(document).on('pjax:complete', bindRewardCategoryChange);
-JS); */
         });
     }
 
@@ -205,6 +285,11 @@ JS); */
                 break;
             case 5:
                 $data = [['id' => 1, 'text' => '手续费折扣']];
+                break;
+            case 6:
+                $data = [['id' => 1, 'text' => '每日盲盒额度']];
+            case 7:
+                $data = [['id' => 1, 'text' => '积分商城折扣']];
                 break;
             default:
                 $data = [];
