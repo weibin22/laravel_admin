@@ -195,6 +195,7 @@ function bindRewardCategoryChange() {
             .then(response => response.json())
             .then(function(data) {
                 // $rewardSelect.empty().append("<option value=\'\'>请选择</option>");
+                $rewardSelect.empty();
                 $.each(data, function(_, item) {
                     $rewardSelect.append($("<option>").val(item.id).text(item.text));
                 });
