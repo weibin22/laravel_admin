@@ -136,7 +136,6 @@ class PassportController extends BaseController
                     // 保存 rewards
                     $rewardsInput = $levelInput['rewards'] ?? [];
                     foreach ($rewardsInput as $rewardData) {
-                        Log::info('Processing reward data: ' . json_encode($rewardData));
                         if (isset($rewardData['_remove_']) && $rewardData['_remove_'] == 1) continue;
                         if (!empty($rewardData['id'])) {
                             // 编辑已有 reward
@@ -147,13 +146,6 @@ class PassportController extends BaseController
                                 'reward_amount'   => $rewardData['reward_amount'] ?? 1,
                             ]);
                         } else {
-                            Log::info('Creating new reward for level_id: ' . var_export([
-                                'passportId'    => $passportId,
-                                'level_id'        => $level_id,
-                                'reward_category' => $rewardData['reward_category'] ?? null,
-                                'reward_ref_id'   => $rewardData['reward_ref_id'] ?? null,
-                                'reward_amount'   => $rewardData['reward_amount'] ?? 1,
-                            ]));
                             // 新增 reward
                             PassportRewardModel::create([
                                 'passport_id'    => $passportId,

@@ -11,7 +11,7 @@ class PassportRewardModel extends Model
     public $timestamps = true;
 
     // 添加 fillable 属性
-    protected $fillable = ['level_id', 'reward_category', 'reward_ref_id', 'reward_amount', 'created_at', 'updated_at'];
+    protected $fillable = ['passport_id', 'level_id', 'reward_category', 'reward_ref_id', 'reward_amount', 'created_at', 'updated_at'];
     const TYPE_INFO = [
         1 => '藏品',
         2 => '道具',
