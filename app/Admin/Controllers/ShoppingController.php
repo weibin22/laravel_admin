@@ -171,7 +171,7 @@ EOT;
                             ->query()
                             ->where("id", "=", $form->other_id)
                             ->first(['name',  DB::raw('cover_image as image')]);
-                    } elseif ($form->other_type == ShoppingModel::OHTER_TYPE_PASSPORT) {
+                    } elseif ($form->other_type == ShoppingModel::OTHER_TYPE_PASSPORT) {
                         $good_info = (new PassportModel())
                             ->query()
                             ->where("id", "=", $form->other_id)
@@ -269,7 +269,7 @@ EOT;
             $data = $public_service->pfp_info();
         } elseif ($type == BaseModel::OHTER_TYPE_GOODS) { //实物
             $data = $public_service->goods_info();
-        } elseif ($type == BaseModel::OHTER_TYPE_PASSPORT) {
+        } elseif ($type == BaseModel::OTHER_TYPE_PASSPORT) {
             $data = $public_service->passport_info();
         } else {
             $data = [];
