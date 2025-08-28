@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PassportModel extends Model
 {
+    const STATUS_OFF = 0;
+    const STATUS_ON = 1;
     protected $table = 'ink_passport';
     public $timestamps = true;
     const TYPE_INFO = [1 => '大众通行证', 2 => '高级通行证'];

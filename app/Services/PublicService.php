@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AdTypeModel;
 use App\Models\BoxModel;
+use App\Models\PassportModel;
 use App\Models\PfpModel;
 use App\Models\PhysicalGoodModel;
 use App\Models\PictureModel;
@@ -101,6 +102,19 @@ class PublicService
             ->get(['id', 'name as text'])
             ->toArray();
         return array_column($goods_info, null, "id");
+    }
+    public function passport_info()
+    {
+        $time = time();
+        $passport_info = (new PassportModel())
+            ->query()
+            ->where(['status' => PassportModel::STATUS_ON])
+            ->where('start_time', '<=', $time)
+            ->where('end_time', '>=', $time)
+            ->orderByDesc('id')
+            ->get(['id', 'title as text'])
+            ->toArray();
+        return array_column($passport_info, null, "id");
     }
 
     /**

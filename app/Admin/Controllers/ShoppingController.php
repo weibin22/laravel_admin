@@ -6,6 +6,7 @@ use App\Admin\Actions\OfficialPictureRefreshTemplate;
 use App\Admin\Actions\ShoppingRefreshTemplate;
 use App\Models\BaseModel;
 use App\Models\BoxModel;
+use App\Models\PassportModel;
 use App\Models\PhysicalGoodModel;
 use App\Models\PictureModel;
 use App\Models\PropModel;
@@ -170,6 +171,11 @@ EOT;
                             ->query()
                             ->where("id", "=", $form->other_id)
                             ->first(['name',  DB::raw('cover_image as image')]);
+                    } elseif ($form->other_type == ShoppingModel::OHTER_TYPE_PASSPORT) {
+                        $good_info = (new PassportModel())
+                            ->query()
+                            ->where("id", "=", $form->other_id)
+                            ->first([DB::raw('title as name'),  'image']);
                     } else {
                         return $form->response()->error("类型错误");
                     }
@@ -263,6 +269,8 @@ EOT;
             $data = $public_service->pfp_info();
         } elseif ($type == BaseModel::OHTER_TYPE_GOODS) { //实物
             $data = $public_service->goods_info();
+        } elseif ($type == BaseModel::OHTER_TYPE_PASSPORT) {
+            $data = $public_service->passport_info();
         } else {
             $data = [];
         }
