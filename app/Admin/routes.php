@@ -118,6 +118,9 @@ Route::group([
     $router->resource('activity_group_precut_lst', MaterialActivityGroupPrecutController::class);
     //预制组配置列表
     $router->resource('activity_config_precut_lst', MaterialActivityGroupConfigPrecutController::class);
+    //熔炼积分
+    $router->resource('recycling_lst', RecyclingActivityController::class);
+
 
 
     /***************************************************************************************/
