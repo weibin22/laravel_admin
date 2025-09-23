@@ -13,3 +13,4 @@ admin部署
         try_files $uri $uri/ /index.php?$query_string;
     }
 ```
+5. `php artisan storage:link`
