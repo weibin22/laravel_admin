@@ -57,6 +57,14 @@ class PassportController extends BaseController
             $grid->column('updated_at', '更新时间')->display(function ($value) {
                 return $value->format('Y-m-d H:i:s');
             });
+            // 禁用编辑按钮
+            $grid->disableEditButton();
+
+            // 禁用查看按钮
+            $grid->disableViewButton();
+
+            // 禁用删除按钮
+            $grid->disableDeleteButton();
         });
     }
 
