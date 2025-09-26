@@ -11,7 +11,7 @@ return [
     | login page.
     |
     */
-    'name' => '印氪管理平台',
+    'name' => '光明在望管理平台',
 
     /*
     |--------------------------------------------------------------------------
@@ -22,8 +22,8 @@ return [
     | `img` tag, eg '<img src="http://logo-url" alt="Admin logo">'.
     |
     */
-    //'logo' => '<img src="/vendor/dcat-admin/images/default-avatar.jpg" width="35"> &nbsp;印氪',
-    'logo' => '印氪',
+    //'logo' => '<img src="/vendor/dcat-admin/images/default-avatar.jpg" width="35"> &nbsp;光明在望',
+    'logo' => '光明在望',
 
     /*
     |--------------------------------------------------------------------------
@@ -89,7 +89,7 @@ return [
     | Html title for all pages.
     |
     */
-    'title' => '印氪后台管理平台',
+    'title' => '光明在望后台管理平台',
 
     /*
     |--------------------------------------------------------------------------
