@@ -287,6 +287,9 @@ $(document).on("pjax:complete", bindRewardCategoryChange);
             case 7:
                 $data = [['id' => 1, 'text' => '积分商城折扣']];
                 break;
+            case 8:
+                $data = [['id' => 1, 'text' => '卡槽']];
+                break;
             default:
                 $data = [];
         }
