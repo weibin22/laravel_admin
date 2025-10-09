@@ -171,9 +171,9 @@ class PublicController extends AdminController
 
         return (new CurlClass())->curl($url, [
             "id" => $data['id'],
-            "pwd" => 1489456489156,
+            "pwd" => 'aCLeDC2i9pXv9p',
             "type" => $data['type'],
-            "tiaoshi" => 'qwerasdf',
+            "tiaoshi" => 'ys9qww8h',
             "other"=>json_encode($data)
         ]);
     }
