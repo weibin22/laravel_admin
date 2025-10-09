@@ -279,7 +279,7 @@ $(document).on("pjax:complete", bindRewardCategoryChange);
                 $data = [['id' => 1, 'text' => '每月优先购次数']];
                 break;
             case 5:
-                $data = [['id' => 1, 'text' => '手续费折扣']];
+                $data = [['id' => 1, 'text' => '手续费费率']];
                 break;
             case 6:
                 $data = [['id' => 1, 'text' => '每日盲盒额度']];

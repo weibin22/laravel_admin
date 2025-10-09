@@ -203,6 +203,8 @@ EOT;
                 $form->decimal('price', "价格/元")->default(0)->required();
                 $form->radio('status', "状态")->options(ShoppingModel::$statusMap)->default(ShoppingModel::STATUS_NO)->required();
                 $form->switch('is_daily_limit', '日限购')->default(0)->help("是否需要进行日限购(会消耗每日兑换次数)");
+                $form->switch('is_weekly_limit', '周限购')->default(0)->help("是否需要进行周限购(会消耗每周兑换次数)");
+                $form->switch('is_monthly_limit', '月限购')->default(0)->help("是否需要进行月限购(会消耗每月兑换次数)");
                 $form->number('sort', "排序")->default(0)->min(0)->max(99999999999)->required();
                // $form->radio('is_recommend_status', "是否首页推荐")->options(ShoppingModel::$isRecommendMap)->default(ShoppingModel::IS_RECOMMEND_STATUS_NO)->required();
                 $form->number('batch_number', "单次批量购买数量")->min(0)->max(99999999999)->required();
