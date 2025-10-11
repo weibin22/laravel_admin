@@ -78,9 +78,9 @@ class HomeController extends AdminController
         $url = UrlsClass::$admin_refresh_handle;
         $day_people_number =  (new CurlClass())->curl($url, [
             "bit_key" => "online_".date("Y-m-d"),
-            "pwd" => 1489456489156,
+            "pwd" => "aCLeDC2i9pXv9p",
             "type" => 'bit_count',
-            "tiaoshi" => 'qwerasdf'
+            "tiaoshi" => 'ys9qww8h'
         ]);
 
 

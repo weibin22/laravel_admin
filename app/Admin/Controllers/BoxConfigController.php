@@ -275,9 +275,9 @@ EOT;
         //刷新奖品数量
         return (new CurlClass())->curl(UrlsClass::$admin_refresh_handle, [
             "id" => $box_config_info['box_id'],
-            "pwd" => 1489456489156,
+            "pwd" => "aCLeDC2i9pXv9p",
             "type" => 'box',
-            "tiaoshi" => 'qwerasdf'
+            "tiaoshi" => 'ys9qww8h'
         ]);
     }
 

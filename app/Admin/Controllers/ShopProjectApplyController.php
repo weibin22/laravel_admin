@@ -305,17 +305,17 @@ class ShopProjectApplyController extends BaseController
                     $url = UrlsClass::$admin_refresh_handle;
                     (new CurlClass())->curl($url, [
                         "id" => $picture_id,
-                        "pwd" => 1489456489156,
+                        "pwd" => "aCLeDC2i9pXv9p",
                         "type" => 'picture',
-                        "tiaoshi" => 'qwerasdf'
+                        "tiaoshi" => 'ys9qww8h'
                     ]);
                     if($shop_project_apply_info['activity_status'] == ShopProjectApplyModel::ACTIVITY_STATUS_NO){
                         $url = UrlsClass::$admin_refresh_handle;
                         (new CurlClass())->curl($url, [
                             "id" => $shop_priceject_id,
-                            "pwd" => 1489456489156,
+                            "pwd" => "aCLeDC2i9pXv9p",
                             "type" => 'project_order',
-                            "tiaoshi" => 'qwerasdf'
+                            "tiaoshi" => 'ys9qww8h'
                         ]);
                     }
 

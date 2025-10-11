@@ -128,9 +128,9 @@ class ShopProjectOrderController extends BaseController
                     "shop_id" => $form->shop_id,
                     "project_id" => $form->project_id,
                     "number" => $form->number,
-                    "pwd" => 1489456489156,
+                    "pwd" => "aCLeDC2i9pXv9p",
                     "type" => 'add_fake_project_order',
-                    "tiaoshi" => 'qwerasdf'
+                    "tiaoshi" => 'ys9qww8h'
                 ]);
                 if($code == 301){
                     return $this->response()->error("data为空。");

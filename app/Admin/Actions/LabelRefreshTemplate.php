@@ -30,9 +30,9 @@ class LabelRefreshTemplate extends Action
     {
         $url = UrlsClass::$admin_refresh_handle;
         (new CurlClass())->curl($url, [
-            "pwd" => 1489456489156,
+            "pwd" => "aCLeDC2i9pXv9p",
             "type" => 'label',
-            "tiaoshi" => 'qwerasdf'
+            "tiaoshi" => 'ys9qww8h'
         ]);
         return $this->response()->success('操作成功。')->refresh();
     }

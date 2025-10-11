@@ -140,9 +140,9 @@ EOT;
 
         return (new CurlClass())->curl($url, [
             "id" => $data['id'],
-            "pwd" => 1489456489156,
+            "pwd" => "aCLeDC2i9pXv9p",
             "type" => "shop_withdraw_money",
-            "tiaoshi" => 'qwerasdf',
+            "tiaoshi" => 'ys9qww8h',
             "other"=>json_encode($data)
         ]);
     }
