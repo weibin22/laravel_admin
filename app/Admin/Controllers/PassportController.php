@@ -290,6 +290,12 @@ $(document).on("pjax:complete", bindRewardCategoryChange);
             case 8:
                 $data = [['id' => 1, 'text' => '卡槽']];
                 break;
+            case 9:
+                $data = [['id' => 1, 'text' => '每周盲盒额度']];
+                break;
+            case 10:
+                $data = [['id' => 1, 'text' => '每月盲盒额度']];
+                break;
             default:
                 $data = [];
         }

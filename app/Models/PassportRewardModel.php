@@ -21,6 +21,8 @@ class PassportRewardModel extends Model
         6 => '每日盲盒额度',
         7 => '积分商城折扣',
         8 => '卡槽',
+        9 => '每周盲盒额度',
+        10 => '每月盲盒额度',
     ];
     // 定义反向关系到 ink_passport_level
     public function level()
