@@ -251,6 +251,7 @@ class BaseModel extends Model
     const PAY_TYPE_WX_GZH = 23;
     const PAY_TYPE_WX_XCX = 27;
     const PAY_TYPE_YUE = 30;
+    const ALIPAY = 99;
     public static $payTypeMap = [
         self::PAY_TYPE_QUICK => '快捷支付',
         self::PAY_TYPE_WECHAT => '微信支付',
@@ -258,6 +259,8 @@ class BaseModel extends Model
         self::PAY_TYPE_WX_GZH => '微信公众号支付',
         self::PAY_TYPE_WX_XCX => '微信小程序支付',
         self::PAY_TYPE_YUE => '余额支付',
+        self::ALIPAY => '支付宝'
+
     ];
 
 
