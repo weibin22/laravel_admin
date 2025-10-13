@@ -200,7 +200,7 @@ EOT;
                 $form->select('other_id', "关联信息")->required();
                 $form->number('all_stock', "总库存")->default(0)->min(0)->max(99999999999)->required();
                 $form->number('is_buy_number', "限购数量")->min(0)->max(99999999999)->required();
-                $form->decimal('price', "价格/元")->default(0);
+                $form->decimal('price', "价格/元")->default(0)->required();
                 $form->radio('status', "状态")->options(ShoppingModel::$statusMap)->default(ShoppingModel::STATUS_NO)->required();
                 $form->switch('is_daily_limit', '日限购')->default(0)->help("是否需要进行日限购(会消耗每日兑换次数)");
                 $form->switch('is_weekly_limit', '周限购')->default(0)->help("是否需要进行周限购(会消耗每周兑换次数)");
