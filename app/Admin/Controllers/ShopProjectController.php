@@ -119,7 +119,7 @@ class ShopProjectController extends BaseController
 
             //禁止行选择器
             $grid->disableRowSelector();
-            $grid->disableActions();
+            // $grid->disableActions();
             $grid->disableCreateButton();
 
             $grid->filter(function (Grid\Filter $filter) {
