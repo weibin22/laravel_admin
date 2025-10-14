@@ -181,15 +181,21 @@ class ShopProjectController extends BaseController
                 $form->decimal('z_chou_price', '众筹价格');
                 $form->number('z_chou_number', '众筹数量')->min(0);
                 $form->datetime('z_chou_start_time', '众筹开始时间')->saving(function ($v) {
-                    return strtotime($v);
-                })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
-                });
+                    // 如果为空则返回 null，不进行转换
+                    return empty($v) ? null : strtotime($v);
+                })
+                    ->customFormat(function ($v) {
+                        // 数据库中为 null 时，直接返回空
+                        return empty($v) ? '' : date('Y-m-d H:i:s', $v);
+                    });
                 $form->datetime('z_chou_end_time', '众筹结束时间')->saving(function ($v) {
-                    return strtotime($v);
-                })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
-                });
+                    // 如果为空则返回 null，不进行转换
+                    return empty($v) ? null : strtotime($v);
+                })
+                    ->customFormat(function ($v) {
+                        // 数据库中为 null 时，直接返回空
+                        return empty($v) ? '' : date('Y-m-d H:i:s', $v);
+                    });
             });
 
             // 其他属性
