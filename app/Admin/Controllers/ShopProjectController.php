@@ -164,38 +164,63 @@ class ShopProjectController extends BaseController
             $form->fieldset('认筹信息', function (Form $form) {
                 $form->decimal('r_chou_price', '认筹价格');
                 $form->number('r_chou_number', '认筹数量')->min(0);
-                $form->datetime('r_chou_start_time', '认筹开始时间')->saving(function ($v) {
-                    return strtotime($v);
-                })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
-                });
-                $form->datetime('r_chou_end_time', '认筹结束时间')->saving(function ($v) {
-                    return strtotime($v);
-                })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
-                });
+                // 认筹开始时间
+                $form->datetime('r_chou_start_time', '认筹开始时间')
+                    ->default(null)
+                    ->saving(function ($v) {
+                        return empty($v) ? null : strtotime($v);
+                    })
+                    ->customFormat(function ($v) {
+                        if (empty($v)) return '';
+                        // 如果数据库里存的是时间戳
+                        return is_numeric($v) ? date('Y-m-d H:i:s', $v) : $v;
+                    });
+
+
+                // 认筹结束时间
+                $form->datetime('r_chou_end_time', '认筹结束时间')
+                    ->default(null)
+                    ->saving(function ($v) {
+                        return empty($v) ? null : strtotime($v);
+                    })
+                    ->customFormat(function ($v) {
+                        if (empty($v)) return '';
+                        return is_numeric($v) ? date('Y-m-d H:i:s', $v) : $v;
+                    });
             });
 
             // 众筹设置
             $form->fieldset('众筹信息', function (Form $form) {
                 $form->decimal('z_chou_price', '众筹价格');
                 $form->number('z_chou_number', '众筹数量')->min(0);
-                $form->datetime('z_chou_start_time', '众筹开始时间')->saving(function ($v) {
-                    // 如果为空则返回 null，不进行转换
-                    return empty($v) ? null : strtotime($v);
-                })
+
+                // 众筹开始时间
+                $form->datetime('z_chou_start_time', '众筹开始时间')
+                    ->default(null)
+                    ->saving(function ($v) {
+                        return empty($v) ? null : strtotime($v);
+                    })
                     ->customFormat(function ($v) {
-                        // 数据库中为 null 时，直接返回空
-                        return empty($v) ? '' : date('Y-m-d H:i:s', $v);
+                    if (empty($v)) return '';
+                    return is_numeric($v) ? date('Y-m-d H:i:s', $v) : $v;
                     });
-                $form->datetime('z_chou_end_time', '众筹结束时间')->saving(function ($v) {
-                    // 如果为空则返回 null，不进行转换
-                    return empty($v) ? null : strtotime($v);
-                })
+
+                // 众筹结束时间
+                $form->datetime('z_chou_end_time', '众筹结束时间')
+                    ->default(null)
+                    ->saving(function ($v) {
+                        return empty($v) ? null : strtotime($v);
+                    })
                     ->customFormat(function ($v) {
-                        // 数据库中为 null 时，直接返回空
-                        return empty($v) ? '' : date('Y-m-d H:i:s', $v);
+                    if (empty($v)) return '';
+                    return is_numeric($v) ? date('Y-m-d H:i:s', $v) : $v;
                     });
+            });
+            // 只在“新建”模式下清空前端默认日期值
+            $form->whenCreating(function (Form $form) {
+                $form->script(<<<'JS'
+        $('.laydate-input').val('');
+    JS);
             });
 
             // 其他属性
