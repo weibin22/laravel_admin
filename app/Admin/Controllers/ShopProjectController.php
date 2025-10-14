@@ -136,12 +136,69 @@ class ShopProjectController extends BaseController
     }
     protected function form()
     {
-        return Form::make(new ShopProjectModel(), function (Form $form) {
-            $form->text("sort","排序");
-            $form->select('is_recommend_status', "是否首页推荐")->options(ShopProjectModel::$isRecommendMap)->required();
+        $public_service = new PublicService();
+        $shop_lst = $public_service->shop_info();
+        $series_lst = (new SeriesModel())->query()->get(['id', 'name']);
+        $series_lst = array_column($series_lst->toArray(), 'name', 'id');
 
+        return Form::make(new ShopProjectModel(), function (Form $form) use ($shop_lst, $series_lst) {
+            // 基本信息
+            $form->display('id', 'ID');
+            $form->select('shop_id', '店铺信息')->options(array_column($shop_lst, 'text', 'id'))->required();
+            $form->text('name', '项目名字')->required();
+            $form->editor('remark', "项目描述")->imageUrl('public_lst/upload_info')->imageDirectory("picture/story")->required();
+            $form->image('image', '项目图片')->autoUpload()->uniqueName()->required();
+
+            // 系列
+            $form->select('series_id', '所属系列')->options($series_lst)->required();
+
+            // 数量 & 设置
+            $form->number('number', '总铸造数量')->min(0)->required();
+            $form->number('stock', '总库存')->min(0);
+            $form->number('official_stock', '官方质押数量')->help('官方活动、小程序领取使用');
+            $form->number('activity_number', '活动占比数量')->default(0);
+            $form->number('sell_number', '已售数量')->readonly();
+            $form->number('consume_number', '已销毁数量')->readonly();
+
+            // 认筹设置
+            $form->fieldset('认筹信息', function (Form $form) {
+                $form->decimal('r_chou_price', '认筹价格');
+                $form->number('r_chou_number', '认筹数量')->min(0);
+                $form->datetime('r_chou_start_time', '认筹开始时间');
+                $form->datetime('r_chou_end_time', '认筹结束时间');
+            });
+
+            // 众筹设置
+            $form->fieldset('众筹信息', function (Form $form) {
+                $form->decimal('z_chou_price', '众筹价格');
+                $form->number('z_chou_number', '众筹数量')->min(0);
+                $form->datetime('z_chou_start_time', '众筹开始时间');
+                $form->datetime('z_chou_end_time', '众筹结束时间');
+            });
+
+            // 其他属性
+            $form->number('hot_rank', '项目热度值')->default(0);
+            $form->number('comment_number', '项目评论数')->default(0);
+            $form->number('project_apply_id', '项目审核表ID');
+            $form->switch('r_z_status', '认筹数量为0跳过众筹');
+            $form->switch('is_recommend_status', '是否首页推荐')->options(ShopProjectModel::$isRecommendMap);
+            $form->select('status', '状态')->options(ShopProjectModel::$statusMap)->default(1);
+            $form->select('activity_status', '是否活动专属图')->options(ShopProjectModel::$activityStatusMap);
+            $form->number('sort', '排序')->default(0);
+
+            // 时间信息
+            $form->display('created_at', '创建时间');
+            $form->display('updated_at', '更新时间');
+
+            // 表单保存前的逻辑
+            $form->saving(function (Form $form) {
+                if (empty($form->stock)) {
+                    $form->stock = $form->number;
+                }
+            });
         });
     }
+
 
     /**
      * @Notes:查询全部藏品信息
