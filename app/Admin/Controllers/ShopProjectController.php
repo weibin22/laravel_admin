@@ -164,16 +164,32 @@ class ShopProjectController extends BaseController
             $form->fieldset('认筹信息', function (Form $form) {
                 $form->decimal('r_chou_price', '认筹价格');
                 $form->number('r_chou_number', '认筹数量')->min(0);
-                $form->datetime('r_chou_start_time', '认筹开始时间');
-                $form->datetime('r_chou_end_time', '认筹结束时间');
+                $form->datetime('r_chou_start_time', '认筹开始时间')->saving(function ($v) {
+                    return strtotime($v);
+                })->customFormat(function ($paths) {
+                    return date("Y-m-d H:i:s", $paths);
+                })->required();;
+                $form->datetime('r_chou_end_time', '认筹结束时间')->saving(function ($v) {
+                    return strtotime($v);
+                })->customFormat(function ($paths) {
+                    return date("Y-m-d H:i:s", $paths);
+                })->required();;
             });
 
             // 众筹设置
             $form->fieldset('众筹信息', function (Form $form) {
                 $form->decimal('z_chou_price', '众筹价格');
                 $form->number('z_chou_number', '众筹数量')->min(0);
-                $form->datetime('z_chou_start_time', '众筹开始时间');
-                $form->datetime('z_chou_end_time', '众筹结束时间');
+                $form->datetime('z_chou_start_time', '众筹开始时间')->saving(function ($v) {
+                    return strtotime($v);
+                })->customFormat(function ($paths) {
+                    return date("Y-m-d H:i:s", $paths);
+                })->required();;
+                $form->datetime('z_chou_end_time', '众筹结束时间')->saving(function ($v) {
+                    return strtotime($v);
+                })->customFormat(function ($paths) {
+                    return date("Y-m-d H:i:s", $paths);
+                })->required();;
             });
 
             // 其他属性
