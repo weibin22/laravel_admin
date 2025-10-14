@@ -168,12 +168,12 @@ class ShopProjectController extends BaseController
                     return strtotime($v);
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
-                })->required();;
+                });
                 $form->datetime('r_chou_end_time', '认筹结束时间')->saving(function ($v) {
                     return strtotime($v);
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
-                })->required();;
+                });
             });
 
             // 众筹设置
@@ -184,12 +184,12 @@ class ShopProjectController extends BaseController
                     return strtotime($v);
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
-                })->required();;
+                });
                 $form->datetime('z_chou_end_time', '众筹结束时间')->saving(function ($v) {
                     return strtotime($v);
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
-                })->required();;
+                });
             });
 
             // 其他属性
