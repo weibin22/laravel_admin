@@ -131,6 +131,7 @@ class UserController extends BaseController
             $form->radio('status')->saving(function ($value) use ($form) {
                 $model = $form->model(); // 获取模型实例
                 $token = $model->token;
+                $model->status = $value;
                 $url = UrlsClass::$admin_refresh_handle;
                 (new CurlClass())->curl($url, [
                     "user_token" => $token,
