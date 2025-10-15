@@ -47,6 +47,8 @@ class BaseModel extends Model
     const SOURCE_TYPE_OFFICIAL_DELETE     = 26;
     const SOURCE_TYPE_USE_DELETE          = 27;
     const SOURCE_TYPE_OFFICIAL_TRANSFER   = 28;
+    const SOURCE_TYPE_RECYCLING            = 29;
+    const SOURCE_TYPE_EXCHANGE_PASSPORT_EXP            = 30;
     public static $sourceTypeMap          = [
         self::SOURCE_TYPE_OFFICIAL          => '官方商城',
         self::SOURCE_TYPE_SYNTHESIS         => '合成',
@@ -75,6 +77,8 @@ class BaseModel extends Model
         self::SOURCE_TYPE_OFFICIAL_DELETE   => '官方删除',
         self::SOURCE_TYPE_USE_DELETE        => '使用删除',
         self::SOURCE_TYPE_OFFICIAL_TRANSFER => '官方转账',
+        self::SOURCE_TYPE_RECYCLING          => '熔炼',
+        self::SOURCE_TYPE_EXCHANGE_PASSPORT_EXP          => '升华',
     ];
 
     //审核状态
