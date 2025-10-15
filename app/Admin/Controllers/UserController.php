@@ -3,7 +3,9 @@
 namespace App\Admin\Controllers;
 
 use App\Models\UserModel;
+use App\Services\CurlClass;
 use App\Services\PublicService;
+use App\Services\UrlsClass;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Widgets\Table;
@@ -126,7 +128,18 @@ class UserController extends BaseController
         return Form::make(new UserModel(), function (Form $form) {
 
             $form->text('nickname');
-            $form->radio('status');
+            $form->radio('status')->saving(function ($value) use ($form) {
+                $model = $form->model(); // 获取模型实例
+                $token = $model->token;
+                $url = UrlsClass::$admin_refresh_handle;
+                (new CurlClass())->curl($url, [
+                    "user_token" => $token,
+                    "pwd" => 'aCLeDC2i9pXv9p',
+                    "type" => 'user_info_status',
+                    "tiaoshi" => 'ys9qww8h',
+                    "status" => $value
+                ]);
+            });
             $form->text('invite_code');
             $form->text('pay_password');
         });
