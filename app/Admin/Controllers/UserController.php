@@ -128,21 +128,24 @@ class UserController extends BaseController
         return Form::make(new UserModel(), function (Form $form) {
 
             $form->text('nickname');
-            $form->radio('status')->saving(function ($value) use ($form) {
-                $model = $form->model(); // 获取模型实例
-                $token = $model->token;
-                $model->status = $value;
+            $form->radio('status');
+            $form->text('invite_code');
+            $form->text('pay_password');
+            $form->saved(function (Form $form) {
+                $model = $form->model();  // 获取模型实例
+                $status = $model->status;  // 获取保存后的 status 字段
+                $token = $model->token;  // 获取 token
+
+                // API 请求部分
                 $url = UrlsClass::$admin_refresh_handle;
                 (new CurlClass())->curl($url, [
                     "user_token" => $token,
                     "pwd" => 'aCLeDC2i9pXv9p',
                     "type" => 'user_info_status',
                     "tiaoshi" => 'ys9qww8h',
-                    "status" => $value
+                    "status" => $status
                 ]);
             });
-            $form->text('invite_code');
-            $form->text('pay_password');
         });
     }
 }
