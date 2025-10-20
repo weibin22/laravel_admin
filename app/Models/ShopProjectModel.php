@@ -20,12 +20,16 @@ class ShopProjectModel extends BaseModel
 
     //状态
     const STATUS_UNAUDITED = 0;
+    const STATUS_ROLL = 5;
     const STATUS_IDENTIFY = 10;
+    const STATUS_LUCK = 15;
     const STATUS_CROWD = 20;
     const STATUS_SUCCESS = 30;
     public static $statusMap = [
         self::STATUS_UNAUDITED => '待操作',
+        self::STATUS_ROLL => '预约中',
         self::STATUS_IDENTIFY => '认筹中',
+        self::STATUS_LUCK => '幸运购中',
         self::STATUS_CROWD => '众筹中',
         self::STATUS_SUCCESS => '已完成',
     ];

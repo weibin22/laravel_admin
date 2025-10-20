@@ -153,26 +153,57 @@ class ShopProjectController extends BaseController
             $form->select('series_id', '所属系列')->options($series_lst)->required();
 
             // 数量 & 设置
-            $form->number('number', '总铸造数量')->min(0)->required();
+            $form->number('number', '总铸造数量')->min(0)->required()->readonly();
             $form->number('stock', '总库存')->min(0);
             $form->number('official_stock', '官方质押数量')->help('官方活动、小程序领取使用');
             $form->number('activity_number', '活动占比数量')->default(0);
             $form->number('sell_number', '已售数量')->readonly();
             $form->number('consume_number', '已销毁数量')->readonly();
 
+            // 预约设置
+            $form->fieldset('认筹信息', function (Form $form) {
+                $form->datetime('roll_start_time', '预约开始时间')->saving(function ($v) {
+                    return empty($v) ? null : strtotime($v);
+                })->customFormat(function ($v) {
+                    return empty($v) ? null : date('Y-m-d H:i:s', $v);
+                });
+                $form->datetime('roll_end_time', '预约结束时间')->saving(function ($v) {
+                    return empty($v) ? null : strtotime($v);
+                })->customFormat(function ($v) {
+                    return empty($v) ? null : date('Y-m-d H:i:s', $v);
+                });
+            });
+
+
             // 认筹设置
             $form->fieldset('认筹信息', function (Form $form) {
                 $form->decimal('r_chou_price', '认筹价格');
                 $form->number('r_chou_number', '认筹数量')->min(0);
                 $form->datetime('r_chou_start_time', '认筹开始时间')->saving(function ($v) {
-                    return strtotime($v);
+                    return empty($v) ? null : strtotime($v);
                 })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
+                    return empty($paths) ? null : date('Y-m-d H:i:s', $paths);
                 });
                 $form->datetime('r_chou_end_time', '认筹结束时间')->saving(function ($v) {
-                    return strtotime($v);
+                    return empty($v) ? null : strtotime($v);
                 })->customFormat(function ($paths) {
-                    return date("Y-m-d H:i:s", $paths);
+                    return empty($paths) ? '' : date('Y-m-d H:i:s', $paths);
+                });
+            });
+
+            // 幸运购设置
+            $form->fieldset('幸运购信息', function (Form $form) {
+                $form->decimal('luck_price', '幸运购价格');
+                $form->number('luck_buy_limit', '购买限制')->min(1)->help('每人最多购买几个');
+                $form->datetime('luck_start_time', '幸运购开始时间')->saving(function ($v) {
+                    return empty($v) ? null : strtotime($v);
+                })->customFormat(function ($paths) {
+                    return empty($paths) ? '' : date('Y-m-d H:i:s', $paths);
+                });
+                $form->datetime('luck_end_time', '幸运购结束时间')->saving(function ($v) {
+                    return empty($v) ? null : strtotime($v);
+                })->customFormat(function ($paths) {
+                    return empty($paths) ? '' : date('Y-m-d H:i:s', $paths);
                 });
             });
 
@@ -210,7 +241,6 @@ class ShopProjectController extends BaseController
 
             // 时间信息
             $form->display('created_at', '创建时间');
-            $form->display('updated_at', '更新时间');
 
             // 表单保存前的逻辑
             $form->saving(function (Form $form) {
