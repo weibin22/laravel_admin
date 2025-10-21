@@ -25,6 +25,7 @@ class AdminAirdropController extends BaseController
             $grid->column('other_type', '空投商品类型');
             $grid->column('other_name', '空投名字');
             $grid->column('need_number', '需要空投数量');
+            $grid->column('phone', '手机号');
             $grid->column('account', '空投账号');
             $grid->column("status", "空投状态")->display(function($val){
                 return AdminAirdropModel::$statusMap[$val];
