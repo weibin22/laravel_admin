@@ -80,7 +80,7 @@ class RecyclingActivityController extends BaseController
             $form->hasMany('items', '道具配置', function (Form\NestedForm $form) {
                 $form->select('item_id', '藏品ID')->options($this->picturInfo())->default(0);
                 $form->number('point_reward', "兑换积分")->default(0)->min(0)->max(99999999999);
-                $form->number('total_number', '总兑换数量限制')->required()->min(0);
+                $form->number('total_number', '总兑换数量限制')->required()->min(0)->readonly();
                 $form->number('exchanged_number', '已兑换数量')->default(0)->readonly();
             });
             $form->disableViewButton();
