@@ -195,6 +195,7 @@ class ShopProjectController extends BaseController
             $form->fieldset('幸运购信息', function (Form $form) {
                 $form->decimal('luck_price', '幸运购价格');
                 $form->number('luck_buy_limit', '购买限制')->min(1)->help('每人最多购买几个');
+                $form->number('luck_list_front', '排名')->min(1)->help('幸运值前多少具有购买资格');
                 $form->datetime('luck_start_time', '幸运购开始时间')->saving(function ($v) {
                     return empty($v) ? null : strtotime($v);
                 })->customFormat(function ($paths) {
