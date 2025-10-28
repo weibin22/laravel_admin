@@ -9,6 +9,8 @@ class HuyiProductModel extends Model
 {
     use HasDateTimeFormatter;
 
+    const STATUS_OFF = 0;
+    const STATUS_ON = 1;
     // 表名
     protected $table = 'ink_huyi_products';
 

@@ -6,6 +6,7 @@ use App\Admin\Actions\OfficialPictureRefreshTemplate;
 use App\Admin\Actions\ShoppingRefreshTemplate;
 use App\Models\BaseModel;
 use App\Models\BoxModel;
+use App\Models\HuyiProductModel;
 use App\Models\PassportModel;
 use App\Models\PhysicalGoodModel;
 use App\Models\PictureModel;
@@ -177,6 +178,11 @@ EOT;
                             ->query()
                             ->where("id", "=", $form->other_id)
                             ->first([DB::raw('title as name'),  'image']);
+                    } elseif ($form->other_type == ShoppingModel::OTHER_TYPE_VIRTUAL) {
+                        $good_info = (new HuyiProductModel())
+                            ->query()
+                            ->where("id", "=", $form->other_id)
+                            ->first(['name',  'image']);
                     } else {
                         return $form->response()->error("类型错误");
                     }
@@ -275,6 +281,8 @@ EOT;
             $data = $public_service->goods_info();
         } elseif ($type == BaseModel::OTHER_TYPE_PASSPORT) {
             $data = $public_service->passport_info();
+        } elseif ($type == BaseModel::OTHER_TYPE_VIRTUAL) {
+            $data = $public_service->virtual_info();
         } else {
             $data = [];
         }

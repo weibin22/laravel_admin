@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AdTypeModel;
 use App\Models\BoxModel;
+use App\Models\HuyiProductModel;
 use App\Models\PassportModel;
 use App\Models\PfpModel;
 use App\Models\PhysicalGoodModel;
@@ -113,6 +114,18 @@ class PublicService
             ->where('end_time', '>=', $time)
             ->orderByDesc('id')
             ->get(['id', 'title as text'])
+            ->toArray();
+        return array_column($passport_info, null, "id");
+    }
+
+    public function virtual_info()
+    {
+        $time = time();
+        $passport_info = (new HuyiProductModel())
+            ->query()
+            ->where(['status' => HuyiProductModel::STATUS_ON])
+            ->orderByDesc('id')
+            ->get(['id', 'name as text'])
             ->toArray();
         return array_column($passport_info, null, "id");
     }
