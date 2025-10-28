@@ -390,4 +390,7 @@ Route::group([
     $router->get('passport_lst/reward_options', "PassportController@rewardOptions");
     //通行证列表
     $router->resource('passport_lst', PassportController::class);
+
+    //互亿虚拟商品
+    $router->resource('huyi_product_lst', HuyiProductController::class);
 });
