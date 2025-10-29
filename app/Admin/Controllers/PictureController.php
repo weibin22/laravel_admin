@@ -259,9 +259,9 @@ EOT;
                 $iden_type = $actions->row->iden_type;
                 $actions->disableDelete();
 
-                if ($iden_type != PictureModel::IDEN_TYPE_OFFICIAL) {
-                    $actions->disableEdit();
-                }
+                // if ($iden_type != PictureModel::IDEN_TYPE_OFFICIAL) {
+                //     $actions->disableEdit();
+                // }
 
                 $actions->disableQuickEdit();
                 $actions->disableView();
@@ -363,7 +363,7 @@ EOT;
                     }
                     //判断是不是官方
                     if ($picture_info['iden_type'] != PictureModel::IDEN_TYPE_OFFICIAL) {
-                        return $form->response()->error("非官方身份不能修改");
+                        // return $form->response()->error("非官方身份不能修改");
                     }
                     if(!empty($form->label)){
                         $form->label = "," . implode(",", $form->label);
@@ -378,7 +378,10 @@ EOT;
 
                 $form->text("name", "数字藏品名字")->required();
                 $form->image("image", "数字藏品图片")->uniqueName()->autoUpload()->url('public_lst/upload_info')->maxSize(1500)->required();
-                $form->select("series_id", "系列")->options("series_lst/official_info")->required();
+                $form->text("3d_url", "臻品细览链接");
+                if (!$form->model()->exists) {
+                    $form->select("series_id", "系列")->options("series_lst/official_info")->required();  // 如果是编辑状态，禁用该字段
+                }
                 $form->select("is_add_nft", "是否上链")->options(PictureModel::$isAddNftMap)->required();
                 $form->number('number', "总编号数量")->min(0)->max(9999999)->default(0)->required();
                 $form->number('fake_market_number', "虚假流通数量")->min(0)->max(9999999)->default(0)->required();
