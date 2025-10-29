@@ -147,7 +147,8 @@ class ShopProjectController extends BaseController
             $form->select('shop_id', '店铺信息')->options(array_column($shop_lst, 'text', 'id'))->required();
             $form->text('name', '项目名字')->required();
             $form->editor('remark', "项目描述")->imageUrl('public_lst/upload_info')->imageDirectory("picture/story")->required();
-            $form->image('image', '项目图片')->autoUpload()->uniqueName()->required();
+            // $form->image('image', '项目图片')->autoUpload()->uniqueName()->required();
+            $form->image('image', '项目图片')->uniqueName()->autoUpload()->url('public_lst/upload_info')->required();
 
             // 系列
             $form->select('series_id', '所属系列')->options($series_lst)->required();
