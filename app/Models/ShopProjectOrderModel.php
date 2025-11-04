@@ -22,9 +22,11 @@ class ShopProjectOrderModel extends BaseModel
 
     //类型
     const TYPE_R_CHOU = 10;
+    const TYPE_LUCK = 15;
     const TYPE_Z_CHOU = 20;
     public static $typeMap = [
         self::TYPE_R_CHOU => "认筹",
+        self::TYPE_LUCK => "幸运购",
         self::TYPE_Z_CHOU => "众筹",
     ];
 
