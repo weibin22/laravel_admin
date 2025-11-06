@@ -19,6 +19,7 @@ class VoteController extends BaseController
     {
         $picture_info = $this->picturInfo();
         return Grid::make(VoteModel::with('options'), function (Grid $grid) use ($picture_info) {
+            $grid->model()->orderBy('id', 'desc');
             $grid->column('id', 'ID')->sortable();
             $grid->column('title', '投票标题');
             // $grid->column('is_multiple', '是否多选')->display(function ($value) {
