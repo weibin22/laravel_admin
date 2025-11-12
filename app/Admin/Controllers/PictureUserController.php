@@ -22,6 +22,7 @@ class PictureUserController extends BaseController
         $public_service = new PublicService();
         $picture_info = $public_service->picture_info();
         return Grid::make(new PictureUserModel(), function (Grid $grid)use ($picture_info){
+            $grid->model()->orderBy('updated_at', 'desc');
             $grid->column('id', 'ID');
             $grid->column('user_id', '用户信息')->display(function($val){
                 return (new PublicService())->get_user_info($val);
@@ -63,7 +64,10 @@ class PictureUserController extends BaseController
             });
             $grid->column("remark","备注");
 
-            $grid->column("created_at","获取时间");
+            $grid->column("updated_at", "获取时间")->display(function ($val) {
+                // Convert the 11-digit timestamp to a date and time string
+                return date('Y-m-d H:i:s', $val);
+            });
             $grid->scrollbarX();
             $grid->model()->orderByDesc("id")->paginate(10);
 
