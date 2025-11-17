@@ -393,4 +393,7 @@ Route::group([
 
     //互亿虚拟商品
     $router->resource('huyi_product_lst', HuyiProductController::class);
+    //新抽奖
+    $router->resource('lottery_activity', LotteryActivityController::class);
+    $router->get('lottery_prize/options', "LotteryActivityController@options");
 });
