@@ -22,20 +22,20 @@ class LotteryActivityController extends AdminController
         return Grid::make(LotteryActivityModel::with(['prizes']), function (Grid $grid) {
             $grid->model()->orderByDesc('id');
             // 下面这三行就是你要的终极禁用！
-        $grid->disableViewButton();   // 禁止「查看」
-        $grid->disableEditButton();   // 禁止「编辑」
-        $grid->disableDeleteButton(); // 禁止「删除」
+            $grid->disableViewButton();   // 禁止「查看」
+            $grid->disableEditButton();   // 禁止「编辑」
+            $grid->disableDeleteButton(); // 禁止「删除」
 
-        // 可选：连快速编辑、批量删除也一起禁
-        $grid->disableQuickEditButton();
-        $grid->disableBatchDelete();
+            // 可选：连快速编辑、批量删除也一起禁
+            $grid->disableQuickEditButton();
+            $grid->disableBatchDelete();
 
             $grid->column('id')->sortable();
             $grid->column('name')->editable();
-            $grid->column('start_at','开始时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
-            $grid->column('end_at','结束时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
-            $grid->column('max_draws_per_user','用户总次数限制')->editable();
-            $grid->column('max_draws_per_day','用户每日次数限制')->editable();
+            $grid->column('start_at', '开始时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
+            $grid->column('end_at', '结束时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
+            $grid->column('max_draws_per_user', '用户总次数限制')->editable();
+            $grid->column('max_draws_per_day', '用户每日次数限制')->editable();
 
             $grid->column('查看', '奖品列表')
                 ->expand(function () {
@@ -110,83 +110,83 @@ class LotteryActivityController extends AdminController
             })->useTable();
 
             // 自定义复杂校验
-         // saving：把清洗后的数据存 session
-$form->saving(function (Form $form) {
-        if (request()->ajax() && request()->input('_inline_edit_') == 1) {
-        // 快速编辑时，只更新数字字段，其他全部忽略
-        $form->only(['max_draws_per_user', 'max_draws_per_day']);
-        return;
-    }
-    $prizes = collect($form->prizes ?? [])
-        ->filter(fn($p) => !empty($p) && empty($p['_remove_'] ?? null))
-        ->values();
+            // saving：把清洗后的数据存 session
+            $form->saving(function (Form $form) {
+                if (request()->ajax() && request()->input('_inline_edit_') == 1) {
+                    // 快速编辑时，只更新数字字段，其他全部忽略
+                    $form->only(['max_draws_per_user', 'max_draws_per_day']);
+                    return;
+                }
+                $prizes = collect($form->prizes ?? [])
+                    ->filter(fn($p) => !empty($p) && empty($p['_remove_'] ?? null))
+                    ->values();
 
-    if ($prizes->isEmpty()) {
-        return $form->response()->error('请至少配置一个奖品');
-    }
+                if ($prizes->isEmpty()) {
+                    return $form->response()->error('请至少配置一个奖品');
+                }
 
-    $cleaned = $prizes->map(function ($prize, $i) {
-        $type = $prize['type'] ?? 0;
-        if (in_array($type, [0, 5])) {
-            $prize['target_name'] = $type == 0 ? '空奖' : '星火';
-            $prize['target_image'] = null;
-            return $prize;
-        }
-        $info = match ((int)$type) {
-            1 => PictureModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
-            2 => PropModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
-            3 => BoxModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
-            4 => PhysicalGoodModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
-            default => null,
-        };
+                $cleaned = $prizes->map(function ($prize, $i) {
+                    $type = $prize['type'] ?? 0;
+                    if (in_array($type, [0, 5])) {
+                        $prize['target_name'] = $type == 0 ? '谢谢参与' : '星火';
+                        $prize['target_image'] = null;
+                        return $prize;
+                    }
+                    $info = match ((int)$type) {
+                        1 => PictureModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
+                        2 => PropModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
+                        3 => BoxModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
+                        4 => PhysicalGoodModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
+                        default => null,
+                    };
 
-        $prize['target_name'] = $info?->name ?? null;
-        $prize['target_image'] = $info?->image ?? null;
+                    $prize['target_name'] = $info?->name ?? null;
+                    $prize['target_image'] = $info?->image ?? null;
 
-        return $prize;
-    });
+                    return $prize;
+                });
 
-    if ($form->start_at >= $form->end_at) {
-        return $form->response()->error('开始时间必须早于结束时间');
-    }
+                if ($form->start_at >= $form->end_at) {
+                    return $form->response()->error('开始时间必须早于结束时间');
+                }
 
-    // 改用 session 传递
-    session()->flash('prizes_cleaned_for_lottery', $cleaned->toArray());
+                // 改用 session 传递
+                session()->flash('prizes_cleaned_for_lottery', $cleaned->toArray());
 
-    return; // 放行保存
-});
+                return; // 放行保存
+            });
 
 
-// saved：从 session 取数据
-$form->saved(function (Form $form, $result) {
-    $prizes = collect(session('prizes_cleaned_for_lottery', []));
+            // saved：从 session 取数据
+            $form->saved(function (Form $form, $result) {
+                $prizes = collect(session('prizes_cleaned_for_lottery', []));
 
-    // 用完就清除
-    session()->forget('prizes_cleaned_for_lottery');
+                // 用完就清除
+                session()->forget('prizes_cleaned_for_lottery');
 
-    if ($prizes->isEmpty()) return;
+                if ($prizes->isEmpty()) return;
 
-    $activityId = $form->isCreating() ? $result : $form->getKey();
-    $activity = LotteryActivityModel::find($activityId);
+                $activityId = $form->isCreating() ? $result : $form->getKey();
+                $activity = LotteryActivityModel::find($activityId);
 
-    if (!$activity) return;
+                if (!$activity) return;
 
-    $activity->prizes()->delete();
+                $activity->prizes()->delete();
 
-    $prizes->map(function ($prize, $i) use ($activity) {
-        $prize['activity_id'] = $activity->id;
-        // $prize['sort'] = $i + 1;
-        return $prize;
-    })->each(fn($p) => LotteryPrizeModel::create($p));
+                $prizes->map(function ($prize, $i) use ($activity) {
+                    $prize['activity_id'] = $activity->id;
+                    // $prize['sort'] = $i + 1;
+                    return $prize;
+                })->each(fn($p) => LotteryPrizeModel::create($p));
 
-    // $activity->update([
-    //     'total_stock' => $prizes->sum('stock'),
-    //     'prize_count' => $prizes->count(),
-    // ]);
-});
+                // $activity->update([
+                //     'total_stock' => $prizes->sum('stock'),
+                //     'prize_count' => $prizes->count(),
+                // ]);
+            });
 
-// 关键：在这里注入 JS！
-$form->html('
+            // 关键：在这里注入 JS！
+            $form->html('
 <script>
 (function() {
     const debug = false;
@@ -245,13 +245,13 @@ $form->html('
     public function options(Request $request)
     {
         $type = $request->get('q');
-         $data = match ((int)$type) {
-              0=> [['id' => 1, 'text' => '空奖']],
+        $data = match ((int)$type) {
+            0 => [['id' => 1, 'text' => '空奖']],
             1 => PictureModel::orderByDesc('id')->get(['id', 'name as text'])->toArray(),
             2 => PropModel::get(['id', 'name as text'])->toArray(),
             3 => BoxModel::get(['id', 'name as text'])->toArray(),
             4 => PhysicalGoodModel::get(['id', 'name as text'])->toArray(),
-            5=> [['id' => 1, 'text' => '星火']],
+            5 => [['id' => 1, 'text' => '星火']],
             default => []
         };
 
