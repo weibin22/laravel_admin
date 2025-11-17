@@ -158,6 +158,7 @@ Route::group([
     $router->resource("user_permission_setting_lst", UserPermissionSettingController::class);
     //用户转售码列表
     $router->resource("user_resell_code_lst", UserResellCodeController::class);
+    $router->resource("user_address_lst", UserAddressController::class);
 
 
     /***************************************************************************************/
