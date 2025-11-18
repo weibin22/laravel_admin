@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 
 class LotteryActivityController extends AdminController
 {
-    protected $title = "投票";
+    protected $title = "转盘抽奖";
     protected function grid()
     {
         return Grid::make(LotteryActivityModel::with(['prizes']), function (Grid $grid) {
@@ -89,6 +89,10 @@ class LotteryActivityController extends AdminController
             $form->number('max_draws_per_day', '每日抽奖次数上限')
                 ->help('0 表示不限制')
                 ->default(0);
+            $form->select('type', "资格判定")->options([1 => "名单", 2 => "星火"])->default(1);
+            $form->number('consume', '星火数量')
+                ->help('资格判定方式是为星火时，该项起作用')
+                ->default(0);
             $form->switch('status', '状态')->default(1);
 
             $form->hasMany('prizes', '奖品配置', function (Form\NestedForm $form) {
@@ -101,12 +105,17 @@ class LotteryActivityController extends AdminController
                     ->help('空奖请设为 谢谢参与');
 
                 $form->select('target_id', '具体奖励')
-                    ->options([])
+                    ->options([1 => '谢谢参与'])->default(1)
                     ->attribute('data-target-select', '1')
                     ->required();
 
                 $form->number('target_num', '发放数量')->default(1)->min(1);
                 $form->number('stock', '库存')->default(0)->min(0);
+                // $form->number('current_stock', '当前库存')->disable()
+                //     ->saving(function ($value) {
+                //         // 永远同步为 stock 的值，防止有人手动改
+                //         return $this->stock ?? 0;
+                //     });
             })->useTable();
 
             // 自定义复杂校验
@@ -175,7 +184,7 @@ class LotteryActivityController extends AdminController
 
                 $prizes->map(function ($prize, $i) use ($activity) {
                     $prize['activity_id'] = $activity->id;
-                    $prize['current_stock'] = $prize['stock'];
+                    $prize['current_stock'] = $prize['stock'] ?? 0;
                     // $prize['sort'] = $i + 1;
                     return $prize;
                 })->each(fn($p) => LotteryPrizeModel::create($p));
@@ -185,6 +194,7 @@ class LotteryActivityController extends AdminController
                 //     'prize_count' => $prizes->count(),
                 // ]);
             });
+
 
             // 关键：在这里注入 JS！
             $form->html('
@@ -247,7 +257,7 @@ class LotteryActivityController extends AdminController
     {
         $type = $request->get('q');
         $data = match ((int)$type) {
-            0 => [['id' => 1, 'text' => '空奖']],
+            0 => [['id' => 1, 'text' => '谢谢参与']],
             1 => PictureModel::orderByDesc('id')->get(['id', 'name as text'])->toArray(),
             2 => PropModel::get(['id', 'name as text'])->toArray(),
             3 => BoxModel::get(['id', 'name as text'])->toArray(),

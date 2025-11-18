@@ -9,7 +9,12 @@ class LotteryPrizeModel extends BaseModel
 
     protected $fillable = [
         'activity_id', 'name', 'type', 'target_id', 'target_name',
-        'target_image', 'target_num', 'stock', 'sort', 'status',
+        'target_image',
+        'target_num',
+        'stock',
+        'current_stock',
+        'sort',
+        'status',
     ];
 
 
