@@ -175,6 +175,7 @@ class LotteryActivityController extends AdminController
 
                 $prizes->map(function ($prize, $i) use ($activity) {
                     $prize['activity_id'] = $activity->id;
+                    $prize['current_stock'] = $prize['stock'];
                     // $prize['sort'] = $i + 1;
                     return $prize;
                 })->each(fn($p) => LotteryPrizeModel::create($p));
