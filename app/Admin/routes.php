@@ -398,7 +398,7 @@ Route::group([
     $router->resource('lottery_activity', LotteryActivityController::class);
     $router->get('lottery_prize/options', "LotteryActivityController@options");
 
-    $router->post('lottery_chances/import', "LotteryChanceController@importExcel");
+    $router->post('lottery_chances/import', "LotteryChanceController@import");
     $router->get('lottery_chances/template', "LotteryChanceController@template");
     $router->get('lottery-chances/import-modal', "LotteryChanceController@importModal");
     $router->resource('lottery_chances', LotteryChanceController::class);
