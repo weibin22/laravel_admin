@@ -87,9 +87,9 @@ class LotteryActivityController extends AdminController
             $form->number('max_draws_per_day', '每日抽奖次数上限')
                 ->help('0 表示不限制')
                 ->default(0);
-            $form->select('type', "资格判定")->options([1 => "名单", 2 => "星火"])->default(1);
-            $form->number('consume', '星火数量')
-                ->help('资格判定方式是为星火时，该项起作用')
+            $form->select('type', "资格判定")->options([1 => "名单", 2 => "星火", 3 => "拉新"])->default(1);
+            $form->number('consume', '数量')
+                ->help('资格判定方式是为星火时，该项为消耗星火;为拉新时，该项为拉新人数')
                 ->default(0);
             $form->switch('status', '状态')->default(1);
 
