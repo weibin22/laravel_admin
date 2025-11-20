@@ -34,9 +34,15 @@ class LotteryChanceController extends AdminController
             // 工具栏：下载模板 + 批量导入按钮（模态框）
             $grid->tools(function (Grid\Tools $tools) {
                 // 下载模板
-                $tools->append('<a href="' . admin_url('lottery_chances/template') . '" class="btn btn-primary btn-sm mr-2">
-                    <i class="feather icon-download"></i> 下载导入模板
-                </a>');
+                // $tools->append('<a href="' . admin_url('lottery_chances/template') . '" class="btn btn-primary btn-sm mr-2">
+                //     <i class="feather icon-download"></i> 下载导入模板
+                // </a>');
+                // 下载模板 - 关键：加 onclick 阻止 pjax + 强制跳转
+                $tools->append('<a href="' . admin_url('lottery_chances/template') . '"
+        class="btn btn-primary btn-sm mr-2"
+        onclick="event.preventDefault(); event.stopPropagation(); window.open(this.href, \'_blank\'); return false;">
+        <i class="feather icon-download"></i> 下载导入模板
+    </a>');
 
                 // 批量导入按钮 → 弹出模态框
                 $tools->append(
