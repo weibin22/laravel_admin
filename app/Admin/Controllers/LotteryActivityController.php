@@ -36,14 +36,12 @@ class LotteryActivityController extends AdminController
             $grid->column('end_at', '结束时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
             $grid->column('max_draws_per_user', '用户总次数限制')->editable();
             $grid->column('max_draws_per_day', '用户每日次数限制')->editable();
-
+            $grid->column('status', '状态')->switch();
             $grid->column('查看', '奖品列表')
                 ->expand(function () {
                     $prizes = $this->prizes()->orderBy('sort')->get();
                     return view('admin.lottery.prize-inline', compact('prizes'))->render();
-                })
-                ->width('600px')
-                ->style('white-space: normal;');
+                })->style('white-space: normal;');
 
             $grid->quickSearch(['id', 'name']);
             $grid->enableDialogCreate();
@@ -124,6 +122,10 @@ class LotteryActivityController extends AdminController
                 if (request()->ajax() && request()->input('_inline_edit_') == 1) {
                     // 快速编辑时，只更新数字字段，其他全部忽略
                     $form->only(['max_draws_per_user', 'max_draws_per_day']);
+                    return;
+                }
+                if ($form->isEditing()) {
+                    // 编辑时执行
                     return;
                 }
                 $prizes = collect($form->prizes ?? [])
