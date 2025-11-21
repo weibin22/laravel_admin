@@ -63,6 +63,7 @@ class AdminAirdropController extends BaseController
             $grid->filter(function (Grid\Filter $filter) {
                 $filter->panel();
                 $filter->equal("account","空投账号");
+                $filter->equal("phone", "空投手机号");
                 $filter->equal("other_type","空投商品类型");
                 $filter->equal("good_name","空投商品名字");
                 $filter->equal("status","状态")->select(AdminAirdropModel::$statusMap);
