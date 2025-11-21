@@ -3,6 +3,7 @@
 namespace App\Admin\Controllers;
 
 use App\Admin\Actions\AdminAirdropTemplate;
+use App\Admin\Actions\RedoAirdrop;
 use App\Admin\Forms\AdminAirdropForm;
 use App\Models\AdminAirdropModel;
 use Dcat\Admin\Grid;
@@ -21,6 +22,7 @@ class AdminAirdropController extends BaseController
     {
 
         return Grid::make(new AdminAirdropModel(), function (Grid $grid){
+            $grid->setActionClass(Grid\Displayers\Actions::class);
             $grid->column('id', 'ID');
             $grid->column('other_type', '空投商品类型');
             $grid->column('other_name', '空投名字');
@@ -41,8 +43,22 @@ class AdminAirdropController extends BaseController
             $grid->scrollbarX();
             //禁止行选择器
             $grid->disableRowSelector();
-            $grid->disableActions();
+            // 启用行操作
+            // $grid->enableRowActions();
             $grid->disableCreateButton();
+            $grid->disableDeleteButton();
+            $grid->disableEditButton();
+            $grid->disableQuickEditButton();
+            $grid->disableViewButton();
+
+
+
+            // 为失败的记录添加重新空投操作
+            $grid->actions(function (Grid\Displayers\Actions $actions) {
+                if ($actions->row->status == 2) { // 假设2是失败状态
+                    $actions->append(new RedoAirdrop());
+                }
+            });
 
             $grid->filter(function (Grid\Filter $filter) {
                 $filter->panel();
@@ -64,7 +80,6 @@ class AdminAirdropController extends BaseController
                     ->body(AdminAirdropForm::make()));
                 // 下载导入模板
                 $tools->append(AdminAirdropTemplate::make()->setKey('test_question'));
-
             });
         });
     }
