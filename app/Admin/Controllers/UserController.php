@@ -35,9 +35,7 @@ class UserController extends BaseController
                 }
                 return "-";
             });
-            $grid->column('iden_type', '身份')->display(function($val){
-                return UserModel::$idenTypeMap[$val];
-            });
+            $grid->column('iden_type', '身份')->radio(UserModel::$idenTypeMap);
             $grid->column('token', 'token值');
             $grid->column('card_status', '钱包状态')->display(function($val){
                 return UserModel::$cardStatusMap[$val];
@@ -129,6 +127,7 @@ class UserController extends BaseController
 
             $form->text('nickname');
             $form->radio('status');
+            $form->radio('iden_type');
             $form->text('invite_code');
             $form->text('pay_password');
             $form->saved(function (Form $form) {
