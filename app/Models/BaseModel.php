@@ -174,10 +174,14 @@ class BaseModel extends Model
     const IDEN_TYPE_USER = 0;
     const IDEN_TYPE_OFFICIAL = 1;
     const IDEN_TYPE_SHOPPING = 2;
+    const IDEN_TYPE_BLUE = 3;
+    const IDEN_TYPE_RED = 4;
     public static $idenTypeMap = [
         self::IDEN_TYPE_USER => '普通用户',
         self::IDEN_TYPE_OFFICIAL => '官方',
         self::IDEN_TYPE_SHOPPING => '商户',
+        self::IDEN_TYPE_BLUE => '蓝V',
+        self::IDEN_TYPE_RED => '红V',
     ];
 
     //二级交易状态
