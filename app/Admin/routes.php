@@ -159,6 +159,7 @@ Route::group([
     //用户转售码列表
     $router->resource("user_resell_code_lst", UserResellCodeController::class);
     $router->resource("user_address_lst", UserAddressController::class);
+    $router->resource("user_passport", UserPassportController::class);
 
 
     /***************************************************************************************/
