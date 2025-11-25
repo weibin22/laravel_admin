@@ -34,10 +34,18 @@ class MaterialActivityModel extends BaseModel
     const ACTIVITY_TYPE_DECOMPOSE = 2;
     const ACTIVITY_TYPE_REPLACE = 3;
     const ACTIVITY_TYPE_COLORFUL = 4;
+    const ACTIVITY_TYPE_LOTTERY = 5;
+    const ACTIVITY_TYPE_DRAW = 6;
+    const ACTIVITY_TYPE_AIRDROP = 7;
+    const ACTIVITY_TYPE_POINTS = 8;
     public static $activityTypeMap = [
         self::ACTIVITY_TYPE_SYNTHESIS => '合成',
         self::ACTIVITY_TYPE_DECOMPOSE => '分解',
         self::ACTIVITY_TYPE_REPLACE => '置换',
         self::ACTIVITY_TYPE_COLORFUL => '缤纷色',
+        self::ACTIVITY_TYPE_LOTTERY => '抽奖',
+        self::ACTIVITY_TYPE_DRAW => '抽签',
+        self::ACTIVITY_TYPE_AIRDROP => '空投',
+        self::ACTIVITY_TYPE_POINTS => '分解得积分',
     ];
 }

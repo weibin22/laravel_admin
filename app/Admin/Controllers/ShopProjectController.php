@@ -246,9 +246,9 @@ class ShopProjectController extends BaseController
 
             // 表单保存前的逻辑
             $form->saving(function (Form $form) {
-                if (empty($form->stock)) {
-                    $form->stock = $form->number;
-                }
+                // if (empty($form->stock)) {
+                //     $form->stock = $form->number;
+                // }
             });
         });
     }
