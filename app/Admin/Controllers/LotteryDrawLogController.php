@@ -41,14 +41,14 @@ class LotteryDrawLogController extends AdminController
             $grid->column('created_at', '抽奖时间')->sortable();
 
             // 快速搜索
-            $grid->quickSearch('user_id', 'prize_name');
+            $grid->quickSearch('user.phone');
 
             // 筛选
             $grid->filter(function (Grid\Filter $filter) {
                 $filter->panel();
 
-                $filter->equal('activity_id', '活动ID')->width(3);
-                $filter->equal('user_id', '用户ID')->width(3);
+                $filter->equal('activity.name', '活动名称')->width(3);
+                $filter->equal('user.phone', '用户手机')->width(3);
                 $filter->equal('is_win', '中奖状态')->select([0 => '未中奖', 1 => '已中奖'])->width(3);
                 $filter->between('created_at', '抽奖时间')->datetime()->width(6);
             });
