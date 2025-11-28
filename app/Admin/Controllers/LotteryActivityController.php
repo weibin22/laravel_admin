@@ -12,6 +12,7 @@ use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Show;
 use Dcat\Admin\Http\Controllers\AdminController;
+use Dcat\EasyExcel\Excel;
 use Illuminate\Http\Request;
 
 class LotteryActivityController extends AdminController
@@ -37,6 +38,12 @@ class LotteryActivityController extends AdminController
             $grid->column('end_at', '结束时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
             $grid->column('max_draws_per_user', '用户总次数限制')->editable();
             $grid->column('max_draws_per_day', '用户每日次数限制')->editable();
+            $grid->column('sent_total', '已发放总数量')->display(function () {
+                // prizes 已通过 with 预加载
+                return $this->prizes->sum(function ($prize) {
+                    return $prize->stock - $prize->current_stock;
+                });
+            });
             $grid->column('status', '状态')->switch();
             $grid->column('查看', '奖品列表')
                 ->expand(function () {
@@ -46,8 +53,36 @@ class LotteryActivityController extends AdminController
 
             $grid->quickSearch(['id', 'name']);
             $grid->enableDialogCreate();
+            $grid->column('export', '导出奖品')->display(function () {
+                $url = admin_url("lottery_prize/prize_export?id={$this->id}");
+                return "<a href='{$url}' class='btn btn-sm btn-primary'" . 'onclick="event.preventDefault(); event.stopPropagation(); window.open(this.href, \'_blank\'); return false;"' . ">导出</a>";
+            });
+
             // $grid->showQuickEditButton();
         });
+    }
+
+    public function prizeExport(Request $request)
+    {
+        $activityId = $request->get('id');
+
+        if (!$activityId) {
+            return admin_error('缺少活动 ID');
+        }
+
+
+        $prizes = LotteryPrizeModel::with('activity')->where('activity_id', $activityId)
+            ->orderBy('id')
+            ->get()->map(function ($prize) {
+                return [$prize->activity->name, $prize->name,  $prize->target_name, $prize->target_num, $prize->stock, $prize->stock - $prize->current_stock, $prize->current_stock];
+            })
+            ->toArray();
+        if (!$prizes) {
+            return admin_error("活动 {$activityId} 暂无奖品数据");
+        }
+
+        $fileName = "活动{$activityId}奖品列表_" . time() . ".xlsx";
+        return Excel::export($prizes)->headings(['活动名', '奖项名', '奖励名称', '奖励数量', '奖项库存', '发送奖项数量', '剩余奖项数量'])->download($fileName);
     }
 
     protected function detail($id)

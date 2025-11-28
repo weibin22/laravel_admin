@@ -398,6 +398,7 @@ Route::group([
     //新抽奖
     $router->resource('lottery_activity', LotteryActivityController::class);
     $router->get('lottery_prize/options', "LotteryActivityController@options");
+    $router->get('lottery_prize/prize_export', "LotteryActivityController@prizeExport");
 
     $router->post('lottery_chances/import', "LotteryChanceController@import");
     $router->get('lottery_chances/template', "LotteryChanceController@template");
