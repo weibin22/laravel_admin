@@ -21,6 +21,7 @@ class LotteryActivityController extends AdminController
     {
         return Grid::make(LotteryActivityModel::with(['prizes']), function (Grid $grid) {
             $grid->model()->orderByDesc('id');
+            $grid->disableActions();
             // 下面这三行就是你要的终极禁用！
             $grid->disableViewButton();   // 禁止「查看」
             $grid->disableEditButton();   // 禁止「编辑」

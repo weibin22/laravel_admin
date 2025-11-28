@@ -403,4 +403,5 @@ Route::group([
     $router->get('lottery_chances/template', "LotteryChanceController@template");
     $router->get('lottery-chances/import-modal', "LotteryChanceController@importModal");
     $router->resource('lottery_chances', LotteryChanceController::class);
+    $router->resource('lottery_draw_log', LotteryDrawLogController::class);
 });
