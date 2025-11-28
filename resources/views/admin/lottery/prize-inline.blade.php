@@ -7,7 +7,7 @@
     if (!empty($prize->target_image)) {
     $img = trim($prize->target_image);
     if ($img && $img !== 'null' && $img !== 'undefined' && $img !== '/') {
-    $imageUrl = config('filesystems.public.url') . '/' . ltrim($img, '/');
+    $imageUrl = Storage::disk('public')->url($img);
     }
     }
 
