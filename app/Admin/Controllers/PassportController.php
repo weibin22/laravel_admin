@@ -58,7 +58,7 @@ class PassportController extends BaseController
                 return $value->format('Y-m-d H:i:s');
             });
             // 禁用编辑按钮
-            $grid->disableEditButton();
+            // $grid->disableEditButton();
 
             // 禁用查看按钮
             $grid->disableViewButton();
