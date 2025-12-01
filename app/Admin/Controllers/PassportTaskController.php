@@ -9,6 +9,7 @@ use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Show;
 use Dcat\Admin\Http\Controllers\AdminController;
+use Illuminate\Support\Facades\Redis;
 
 class PassportTaskController extends AdminController
 {
@@ -60,7 +61,9 @@ class PassportTaskController extends AdminController
             $grid->column('target', '任务目标')->help('任务达成需要的数量，次数等');
             $grid->column('exp_reward', '经验奖励');
 
-            $grid->column('status', '状态')->help('启用任务方可生效')->using($this->statusOptions)->switch();
+            $grid->column('status', '状态')
+                ->switch()
+                ->help('启用任务方可生效');
 
             // $grid->column('created_at')->display(fn($v) => date('Y-m-d H:i:s', $v));
             $grid->column('updated_at', '更新时间')->display(fn($v) => date('Y-m-d H:i:s', $v));
@@ -106,6 +109,34 @@ class PassportTaskController extends AdminController
                 if ($form->deleted_at) {
                     $form->deleted_at = null;
                 }
+            });
+            $form->saved(function (Form $form) {
+                $redis = Redis::connection()->client(); // phpredis 原生实例
+                $pattern = 'task_list:*';
+                $iterator = null;           // 必须是 null 起步
+                $deletedCount = 0;
+
+                do {
+                    // phpredis 正确写法：$iterator 是引用参数
+                    $keys = $redis->scan($iterator, $pattern, 1000);
+
+                    // 结束条件：$keys === false（而不是 $iterator === 0）
+                    if ($keys === false) {
+                        break;
+                    }
+
+                    if (empty($keys)) {
+                        continue; // 这一页没数据，继续下一页
+                    }
+
+                    // 批量删除，效率最高
+                    $deleted = $redis->del($keys);
+                    $deletedCount += is_int($deleted) ? $deleted : count($keys);
+                } while ($iterator !== 0);   // 只有当 iterator 变为 0 时才真正结束
+
+                return $form->response()
+                    ->success("保存成功，已清除 {$deletedCount} 条 task_list 缓存")
+                    ->refresh();
             });
         });
     }
