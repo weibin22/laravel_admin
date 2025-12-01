@@ -377,7 +377,8 @@ EOT;
             $form->tab('基础信息', function (Form $form) {
 
                 $form->text("name", "数字藏品名字")->required();
-                $form->image("image", "数字藏品图片")->uniqueName()->autoUpload()->url('public_lst/upload_info')->maxSize(15000)->required();
+                // $form->image("image", "数字藏品图片")->uniqueName()->autoUpload()->url('public_lst/upload_info')->maxSize(15000)->required();
+                $form->image("image", "数字藏品图片")->uniqueName()->autoUpload()->url('public_lst/upload_info')->required();
                 $form->text("3d_url", "臻品细览链接");
                 if (!$form->model()->exists) {
                     $form->select("series_id", "系列")->options("series_lst/official_info")->required();  // 如果是编辑状态，禁用该字段
