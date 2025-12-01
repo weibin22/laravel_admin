@@ -267,7 +267,7 @@ EOT;
         if ($type == 1) { //数字藏品
             $data = (new PictureModel())
                 ->query()
-                ->where("iden_type", "=", PictureModel::IDEN_TYPE_OFFICIAL)
+                // ->where("iden_type", "=", PictureModel::IDEN_TYPE_OFFICIAL)
                 ->get(['id', 'name as text'])
                 ->toArray();
             $data = array_column($data, null, "id");
