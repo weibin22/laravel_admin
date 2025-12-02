@@ -56,6 +56,9 @@
                 </div>
 
                 <div style="color:#595959; white-space:nowrap; padding-left:12px; border-left:1px solid #e8e8e8;">
+                    对应ID <strong style="display:block; font-size:18px; color:#262626;">{{ $prize->target_id ?? 0 }}</strong>
+                </div>
+                <div style="color:#595959; white-space:nowrap; padding-left:12px; border-left:1px solid #e8e8e8;">
                     奖励个数 <strong style="display:block; font-size:18px; color:#262626;">{{ $prize->target_num ?? 0 }}</strong>
                 </div>
             </div>
