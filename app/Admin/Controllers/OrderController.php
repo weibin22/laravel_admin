@@ -36,9 +36,11 @@ class OrderController extends BaseController
                 if($val == OrderModel::STATUS_ZERO){
                     return "<strong style='color:black;'>".OrderModel::$statusMap[$val]."</strong>";
                 }elseif($val == OrderModel::STATUS_ONE){
-                    return "<strong style='color:red;'>".OrderModel::$statusMap[$val]."</strong>";
-                }elseif($val == OrderModel::STATUS_TWO){
-                    return "<strong style='color:blue;'>".OrderModel::$statusMap[$val]."</strong>";
+                    return "<strong style='color:green;'>" . OrderModel::$statusMap[$val] . "</strong>";
+                } elseif ($val == OrderModel::STATUS_TWO) {
+                    return "<strong style='color:blue;'>" . OrderModel::$statusMap[$val] . "</strong>";
+                } elseif ($val == OrderModel::STATUS_REFUND) {
+                    return "<strong style='color:red;'>" . OrderModel::$statusMap[$val] . "</strong>";
                 }
                 return $val;
             });
