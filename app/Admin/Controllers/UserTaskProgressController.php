@@ -53,7 +53,7 @@ class UserTaskProgressController extends AdminController
                 $filter->equal('user.phone', '用户手机号');
                 $filter->equal('task_type', '任务类型')->select(UserTaskProgressModel::getTaskTypeList());
                 $filter->equal('record_period', '周期类型')->select(UserTaskProgressModel::getRecordPeriodList());
-                $filter->equal('record_key', '周期标识')->select([date('Y-m-d') => '今日', date('Y-m') . "M" => '本月', date('oW') => '本周', 'permanent' => '总计']);
+                $filter->equal('record_key', '周期标识')->select([date('Ymd') => '今日', date('Ym') . "M" => '本月', date('oW') => '本周', 'permanent' => '总计']);
             });
         });
     }
