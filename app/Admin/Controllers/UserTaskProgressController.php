@@ -54,6 +54,7 @@ class UserTaskProgressController extends AdminController
                 $filter->equal('task_type', '任务类型')->select(UserTaskProgressModel::getTaskTypeList());
                 $filter->equal('record_period', '周期类型')->select(UserTaskProgressModel::getRecordPeriodList());
                 $filter->equal('record_key', '周期标识')->select([date('Ymd') => '今日', date('Ym') . "M" => '本月', date('oW') => '本周', 'permanent' => '总计']);
+                $filter->nlt('progress', '进度')->placeholder('进度>=');
             });
         });
     }
