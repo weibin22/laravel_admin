@@ -23,9 +23,9 @@ class LotteryChanceController extends AdminController
             $grid->model()->orderByDesc('id');
 
             $grid->column('id', 'ID')->sortable();
-            $grid->column('activity_id', '活动ID')->editable()->width(120);
-            $grid->column('phone', '手机号')->width(150);
-            $grid->column('num', '抽奖次数')->editable()->width(100);
+            $grid->column('activity_id', '活动ID')->editable();
+            $grid->column('phone', '手机号');
+            $grid->column('num', '抽奖次数')->editable();
             $grid->column('created_at', '创建时间');
 
             $grid->quickSearch('phone', 'activity_id');
@@ -60,6 +60,7 @@ class LotteryChanceController extends AdminController
                 $filter->equal('activity_id', '活动ID')->width(4);
                 $filter->like('phone', '手机号')->width(4);
             });
+            $grid->disableActions();
         });
     }
 
