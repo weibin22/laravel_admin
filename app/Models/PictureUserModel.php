@@ -17,15 +17,18 @@ class PictureUserModel extends BaseModel
     const STATUS_TRADE = 20;
     const STATUS_RESELL = 30;
     const STATUS_EQUIP = 40;
+    const STATUS_TRANSFER = 50;
+    const STATUS_TRANSFER_FAILED = 60;
 
     public static $statusMap = [
         self::STATUS_FAIL => '销毁',
         self::STATUS_SUCCESS => '正常',
         self::STATUS_TRADE => '出售中',
         self::STATUS_RESELL => '转售中',
-        self::STATUS_EQUIP => '装备中'
+        self::STATUS_EQUIP => '装备中',
+        self::STATUS_TRANSFER => '转移中',
+        self::STATUS_TRANSFER_FAILED => '转移失败',
     ];
-
 
 
     //是否销毁NFT
