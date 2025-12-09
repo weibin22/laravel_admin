@@ -180,6 +180,7 @@ class ShopProjectController extends BaseController
             $form->fieldset('认筹信息', function (Form $form) {
                 $form->decimal('r_chou_price', '认筹价格');
                 $form->number('r_chou_number', '认筹数量')->min(0);
+                $form->switch('only_whitelist', '仅白名单')->help('启用之后，仅白名单用户可购买，白名单里的次数限制也仅在此时有用');
                 $form->datetime('r_chou_start_time', '认筹开始时间')->saving(function ($v) {
                     return empty($v) ? null : strtotime($v);
                 })->customFormat(function ($paths) {
