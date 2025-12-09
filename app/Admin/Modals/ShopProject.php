@@ -17,7 +17,7 @@ class ShopProject extends LazyRenderable
         $data = (new ShopProjectRuserModel())
             ->query()
             ->where('project_id', "=", $shop_project_id)
-            ->get(['phone', 'name', 'created_at'])
+            ->get(['phone', 'name', 'num', 'created_at'])
             ->toArray();
 
         if(!empty($data)){
@@ -28,6 +28,7 @@ class ShopProject extends LazyRenderable
         $titles = [
             '用户信息',
             '项目名字',
+            '可用次数',
             '创建时间'
         ];
 
