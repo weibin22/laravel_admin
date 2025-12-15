@@ -2,6 +2,7 @@
 
 namespace App\Admin\Controllers;
 
+use App\Models\BoxModel;
 use App\Models\MailModel;
 use App\Models\PictureModel;
 use App\Models\PropModel;
@@ -39,9 +40,9 @@ class ShopProjectApplyController extends BaseController
         $series_info = array_column($series_info, null, 'id');
         $public_service = new PublicService();
         $shop_info = $public_service->shop_info();
-        return Grid::make(new ShopProjectApplyModel(), function (Grid $grid) use ($shop_info, $series_info,$public_service) {
+        return Grid::make(new ShopProjectApplyModel(), function (Grid $grid) use ($shop_info, $series_info, $public_service) {
             $grid->column('id', 'ID');
-            $grid->column("user_id", "用户信息")->display(function($val)use ($public_service){
+            $grid->column("user_id", "用户信息")->display(function ($val) use ($public_service) {
                 return $public_service->get_user_info($val);
             });
             $grid->column('shop_id', '店铺信息')->display(function ($val) use ($shop_info) {
@@ -95,7 +96,6 @@ class ShopProjectApplyController extends BaseController
                             $value['number'],
                             $value['rebate'] . "%",
                         ];
-
                     }
                 }
                 return new Table(['名字', '数量', '失败返回百分比'], $data);
@@ -105,7 +105,7 @@ class ShopProjectApplyController extends BaseController
             $grid->model()->orderByDesc("id")->paginate(5);
 
             $grid->actions(function (Grid\Displayers\Actions $actions) {
-                if($this->apply_status != ShopProjectApplyModel::STATUS_UNAUDITED){
+                if ($this->apply_status != ShopProjectApplyModel::STATUS_UNAUDITED) {
                     $actions->disableEdit();
                 }
                 $actions->disableDelete();
@@ -175,7 +175,7 @@ class ShopProjectApplyController extends BaseController
                     //审核通过
                     if ($form->apply_status == ShopProjectApplyModel::STATUS_SUCCESS) {
 
-                        if($shop_project_apply_info['number']<$form->official_stock){
+                        if ($shop_project_apply_info['number'] < $form->official_stock) {
                             return $form->response()->error("质押数量不能大于铸造数量。");
                         }
 
@@ -195,6 +195,7 @@ class ShopProjectApplyController extends BaseController
                             "created_at" => $time,
                             "project_apply_id" => $shop_project_apply_info['id'],
                             "activity_status" => $shop_project_apply_info['activity_status'],
+                            "box_id" => $form->box_id,
                         ];
                         //判断是否活动专属图，活动专属图则直接审核通过
                         if ($shop_project_apply_info['activity_status'] == ShopProjectApplyModel::ACTIVITY_STATUS_YES) {
@@ -206,37 +207,40 @@ class ShopProjectApplyController extends BaseController
                         $shop_priceject_id = (new ShopProjectModel())
                             ->query()
                             ->insertGetId($shop_preject_info);
+                        //判断不是盲盒
+                        if (!$form->box_id) {
+                            //插入数字藏品表
+                            $picture_id = (new PictureModel())
+                                ->query()
+                                ->insertGetId([
+                                    "image" => $shop_project_apply_info['image'],
+                                    "name" => $shop_project_apply_info['name'],
+                                    "series_id" => $shop_project_apply_info['series_id'],
+                                    "number" => $shop_project_apply_info['number'],
+                                    "story" => $shop_project_apply_info['remark'],
+                                    "created_at" => $time,
+                                    "iden_type" => PictureModel::IDEN_TYPE_SHOPPING,
+                                    "shop_id" => $shop_project_apply_info['shop_id'],
+                                    "user_id" => $shop_project_apply_info['user_id'],
+                                    "shop_project_id" => $shop_priceject_id,
+                                    "label" => ',3,',
+                                    "is_bianhao_status" => PictureModel::IS_BIANHAO_STATUS_YES
+                                ]);
 
-                        //插入数字藏品表
-                        $picture_id = (new PictureModel())
-                            ->query()
-                            ->insertGetId([
-                                "image" => $shop_project_apply_info['image'],
-                                "name" => $shop_project_apply_info['name'],
-                                "series_id" => $shop_project_apply_info['series_id'],
-                                "number" => $shop_project_apply_info['number'],
-                                "story" => $shop_project_apply_info['remark'],
-                                "created_at" => $time,
-                                "iden_type" => PictureModel::IDEN_TYPE_SHOPPING,
-                                "shop_id" => $shop_project_apply_info['shop_id'],
-                                "user_id" => $shop_project_apply_info['user_id'],
-                                "shop_project_id" => $shop_priceject_id,
-                                "label"=>',3,',
-                                "is_bianhao_status"=>PictureModel::IS_BIANHAO_STATUS_YES
-                            ]);
+                            //给店铺新增商品数据
+                            (new ShopModel())
+                                ->query()
+                                ->where("id", "=", $shop_project_apply_info['shop_id'])
+                                ->increment("picture_number");
+                        }
 
-                        //给店铺新增商品数据
-                        (new ShopModel())
-                            ->query()
-                            ->where("id", "=", $shop_project_apply_info['shop_id'])
-                            ->increment("picture_number");
                         (new MailModel())
                             ->query()
                             ->insert([
-                                "title"=>"店铺项目申请审核通知",
-                                "content"=>"您的店铺项目申请已被管理员审核，审核结果：通过。",
-                                "user_id"=> $shop_project_apply_info['user_id'],
-                                "created_at"=>time()
+                                "title" => "店铺项目申请审核通知",
+                                "content" => "您的店铺项目申请已被管理员审核，审核结果：通过。",
+                                "user_id" => $shop_project_apply_info['user_id'],
+                                "created_at" => time()
                             ]);
                     }
 
@@ -288,10 +292,10 @@ class ShopProjectApplyController extends BaseController
                         (new MailModel())
                             ->query()
                             ->insert([
-                                "title"=>"店铺项目申请审核通知",
-                                "content"=>"您的店铺项目申请已被管理员审核，审核结果：拒绝。拒绝原因：".$form->apply_desc."。",
-                                "user_id"=> $shop_project_apply_info['user_id'],
-                                "created_at"=>time()
+                                "title" => "店铺项目申请审核通知",
+                                "content" => "您的店铺项目申请已被管理员审核，审核结果：拒绝。拒绝原因：" . $form->apply_desc . "。",
+                                "user_id" => $shop_project_apply_info['user_id'],
+                                "created_at" => time()
                             ]);
                     }
                     DB::commit();
@@ -302,14 +306,17 @@ class ShopProjectApplyController extends BaseController
 
                 //重置编号
                 if ($form->apply_status == ShopProjectApplyModel::STATUS_SUCCESS) {
-                    $url = UrlsClass::$admin_refresh_handle;
-                    (new CurlClass())->curl($url, [
-                        "id" => $picture_id,
-                        "pwd" => "aCLeDC2i9pXv9p",
-                        "type" => 'picture',
-                        "tiaoshi" => 'ys9qww8h'
-                    ]);
-                    if($shop_project_apply_info['activity_status'] == ShopProjectApplyModel::ACTIVITY_STATUS_NO){
+                    //不是盲盒就要初始化藏品编号
+                    if (!$form->box_id) {
+                        $url = UrlsClass::$admin_refresh_handle;
+                        (new CurlClass())->curl($url, [
+                            "id" => $picture_id,
+                            "pwd" => "aCLeDC2i9pXv9p",
+                            "type" => 'picture',
+                            "tiaoshi" => 'ys9qww8h'
+                        ]);
+                    }
+                    if ($shop_project_apply_info['activity_status'] == ShopProjectApplyModel::ACTIVITY_STATUS_NO) {
                         $url = UrlsClass::$admin_refresh_handle;
                         (new CurlClass())->curl($url, [
                             "id" => $shop_priceject_id,
@@ -318,11 +325,9 @@ class ShopProjectApplyController extends BaseController
                             "tiaoshi" => 'ys9qww8h'
                         ]);
                     }
-
                 }
 
                 return $form->response()->success("审核成功!")->redirect(admin_url("shop_project_apply_lst"));
-
             });
 
             $form->text('shop_id', "店铺ID")->disable();
@@ -333,6 +338,8 @@ class ShopProjectApplyController extends BaseController
             $form->editor('remark', "项目描述")->disable();
             $form->radio('activity_status', "是否活动专属图")->options(ShopProjectApplyModel::$activityStatusMap)->disable();
             $form->radio('apply_status', "审核状态")->options(ShopProjectApplyModel::$statusMap);
+            //盲盒选项
+            $form->select('box_id', "盲盒")->options(BoxModel::pluck('name', 'id'));
             $form->textarea('apply_desc', "审核拒绝原因")->help("审核不通过时填写");
             $form->text('apply_time', "审核时间")->customFormat(function ($paths) {
                 if (!empty($paths)) {
