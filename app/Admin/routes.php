@@ -273,6 +273,7 @@ Route::group([
     /**************************************************************************************/
     $router->resource('goods_lst', PhysicalGoodController::class);
     $router->resource('goods_order_lst', GoodsOrderController::class);
+    $router->resource('order_review', ShoppingReviewController::class);
 
 
     /***************************************************************************************/
