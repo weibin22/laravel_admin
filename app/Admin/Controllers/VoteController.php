@@ -144,7 +144,7 @@ class VoteController extends BaseController
             // 嵌套投票选项表单
             $form->hasMany('options', '投票选项', function (Form\NestedForm $form) {
                 $form->text('option_text', '选项内容')->required();
-                $form->image('image', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info')->required();
+                $form->image('image', '图片')->uniqueName()->autoUpload()->url('public_lst/upload_info');
                 $form->hidden('created_at')->value(time());
             })->required();
 
