@@ -7,6 +7,7 @@ use Dcat\Admin\Show;
 use App\Admin\Actions\ReviewApprove;
 use App\Admin\Actions\ReviewReject;
 use App\Models\ShoppingReviewModel;
+use Dcat\Admin\Form;
 use Dcat\Admin\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,11 +18,12 @@ class ShoppingReviewController extends AdminController
     protected function grid()
     {
         $grid = new Grid(new ShoppingReviewModel());
+        $grid->model()->with(['user', 'shopping']);
         $grid->setActionClass(Grid\Displayers\Actions::class);
         $grid->column('id', 'ID');
         $grid->column('shopping_id', '商品ID');
-        $grid->column('order_no', '订单号');
-        $grid->column('user_id', '用户ID');
+        $grid->column('shopping.name', '商品名称');
+        $grid->column('user.phone', '用户手机');
         $grid->column('rating', '评分')->display(function ($rating) {
             return str_repeat('★', $rating) . str_repeat('☆', 5 - $rating);
         });
@@ -49,6 +51,7 @@ class ShoppingReviewController extends AdminController
         $grid->column('created_at', '创建时间')->display(function ($val) {
             return $val->format('Y-m-d H:i:s');
         });
+        $grid->column('toped', '置顶')->switch('', true);
 
         // 过滤器
         $grid->filter(function ($filter) {
@@ -62,7 +65,7 @@ class ShoppingReviewController extends AdminController
         $grid->disableEditButton();
         $grid->disableDeleteButton();
 
-        $grid->disableActions();
+        // $grid->disableActions();
         // 行操作
         $grid->actions(function ($actions) {
             $actions->disableDelete();
@@ -111,4 +114,10 @@ class ShoppingReviewController extends AdminController
     }
 
     // 如需表单（一般不需要编辑评价），可留空或返回 Form
+    protected function form()
+    {
+        return new Form(new ShoppingReviewModel(), function (Form $form) {
+            $form->switch('toped', '置顶');
+        });
+    }
 }

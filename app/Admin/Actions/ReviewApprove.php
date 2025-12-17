@@ -9,7 +9,7 @@ use App\Models\ShoppingReviewModel;
 
 class ReviewApprove extends RowAction
 {
-    protected $title = '<i class="fa fa-check text-success"></i> 通过';
+    protected $title = ' <i class="fa fa-check text-success"></i> 通过 ';
 
     public function handle(Request $request)
     {

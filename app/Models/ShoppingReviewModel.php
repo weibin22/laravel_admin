@@ -36,4 +36,12 @@ class ShoppingReviewModel extends Model
     {
         return 'U';
     }
+    function user()
+    {
+        return $this->belongsTo(UserModel::class, 'user_id', 'user_id');
+    }
+    function shopping()
+    {
+        return $this->belongsTo(ShoppingModel::class, 'shopping_id', 'id');
+    }
 }

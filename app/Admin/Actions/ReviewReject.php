@@ -9,7 +9,7 @@ use App\Models\ShoppingReviewModel;
 
 class ReviewReject extends RowAction
 {
-    protected $title = '<i class="fa fa-ban text-danger"></i> 拒绝';
+    protected $title = ' <i class="fa fa-ban text-danger"></i> 拒绝 ';
 
     public function handle(Request $request)
     {
