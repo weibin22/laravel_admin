@@ -19,6 +19,7 @@ class ShoppingReviewController extends AdminController
     {
         $grid = new Grid(new ShoppingReviewModel());
         $grid->model()->with(['user', 'shopping']);
+        $grid->model()->orderByDesc('id');
         $grid->setActionClass(Grid\Displayers\Actions::class);
         $grid->column('id', 'ID');
         $grid->column('shopping_id', '商品ID');
@@ -86,7 +87,6 @@ class ShoppingReviewController extends AdminController
     protected function detail($id)
     {
         $show = new Show(ShoppingReviewModel::findOrFail($id));
-
         $show->field('id', 'ID');
         $show->field('shopping_id', '商品ID');
         $show->field('order_no', '订单号');
