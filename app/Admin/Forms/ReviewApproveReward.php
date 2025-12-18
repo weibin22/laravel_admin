@@ -32,7 +32,7 @@ class ReviewApproveReward extends Form implements LazyRenderable
             $review->status = 1;
             $review->audit_time = time();
             $review->save();
-            $this->pointsInc($num, $review['user_id'], '评价通过奖励星火', UserPointsLogModel::ACTION_TYPE_OTHER, '评价订单：' . $review['order_no']);
+            $this->pointsInc($num, $review['user_id'], '商城订单评价奖励', UserPointsLogModel::ACTION_TYPE_OTHER, '评价订单：' . $review['order_no']);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -3,6 +3,7 @@
 namespace App\Admin\Controllers;
 
 use App\Models\GoodsOrderModel;
+use App\Models\OrderModel;
 use App\Services\PublicService;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
@@ -59,7 +60,6 @@ class GoodsOrderController extends BaseController
                 $filter->like('goods_name', '商品名称');
                 $filter->equal('status', '订单状态')->select(GoodsOrderModel::$statusLabels);
             });
-
         });
     }
 
@@ -67,14 +67,39 @@ class GoodsOrderController extends BaseController
     protected function form()
     {
         return Form::make(new GoodsOrderModel(), function (Form $form) {
-            $form->saving(function (Form $form) {
-                if($form->isCreating()){
-                }
-            });
             $form->select('status')->options(GoodsOrderModel::$statusLabels)->default(GoodsOrderModel::STATUS_PAID);
-              $form->hidden("express_company");
+            $form->hidden("express_company");
             $form->hidden("express_no");
+            $form->saving(function (Form $form) {
+                /* $oldStatus = $form->model()->status;   // 这一句就是保存前的值！一定有值！
 
+                 // 使用 request 来临时存储旧值（比 tempData 更可靠，行内编辑绝对不会丢）
+                request()->offsetSet('__old_status__', $oldStatus); */
+            });
+            $form->saved(function (Form $form) {
+                $model = $form->model();
+                // 从 request 取出刚才存的旧值
+                /*      $oldStatus = request()->offsetGet('__old_status__');
+                // 清理一下，避免影响下次请求
+                request()->offsetUnset('__old_status__'); */
+                switch ($model->status) {
+                    case GoodsOrderModel::STATUS_PAID:
+                        $main_order_status = OrderModel::STATUS_ONE;
+                        break;
+                    case GoodsOrderModel::STATUS_SHIPPED:
+                        $main_order_status = OrderModel::STATUS_SHIPPED;
+                        break;
+                    case GoodsOrderModel::STATUS_COMPLETED:
+                        $main_order_status = OrderModel::STATUS_FINISHED;
+                        break;
+                    case GoodsOrderModel::STATUS_CANCELED:
+                        $main_order_status = OrderModel::STATUS_REFUND;
+                        break;
+                }
+                OrderModel::where('order_no', $model->order_no)->update([
+                    'status' => $main_order_status
+                ]);
+            });
             (new PublicController())->public_form($form);
         });
     }
@@ -89,13 +114,13 @@ class GoodsOrderController extends BaseController
     public function updateExpend(Request $request)
     {
         // 验证请求数据
-       $request->validate([
+        $request->validate([
             'express_company' => 'nullable|string|max:255',
             'express_no'      => 'nullable|string|max:255',
             'status'          => 'required|integer|in:' . implode(',', array_keys(GoodsOrderModel::$statusLabels)),
         ]);
 
-    // 查找订单
+        // 查找订单
         $order = GoodsOrderModel::findOrFail($request->id);
 
         // 更新字段
