@@ -19,7 +19,7 @@ class ReviewReject extends RowAction
         $id = $this->getKey();
 
         ShoppingReviewModel::where('id', $id)->update([
-            'status'     => 1,
+            'status'     => -1,
             'audit_time' => time(),
         ]);
 
