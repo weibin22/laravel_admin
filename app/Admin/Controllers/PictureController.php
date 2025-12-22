@@ -3,6 +3,7 @@
 namespace App\Admin\Controllers;
 
 use App\Admin\Modals\PictureChiCang;
+use App\Models\BoxConfigModel;
 use App\Models\LabelModel;
 use App\Models\PictureModel;
 use App\Models\PictureUserModel;
@@ -12,8 +13,10 @@ use Dcat\Admin\Admin;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Widgets\Table;
+use Dcat\EasyExcel\Excel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
 
 class PictureController extends BaseController
 {
@@ -284,7 +287,13 @@ EOT;
                 $filter->equal("shop_id", "店铺信息")->select("shop_lst/all_info");
                 $this->filter_user($filter);
             });
-
+            $grid->tools(function (Grid\Tools $tools) {
+                $tools->append('<a href="' . admin_url('picture_lst/rest_export') . '"
+                        class="btn btn-primary btn-sm mr-2"
+                        onclick="event.preventDefault(); event.stopPropagation(); window.open(this.href, \'_blank\'); return false;">
+                        <i class="feather icon-download"></i> 下载剩余可用库存表格
+                    </a>');
+            });
         });
     }
 
@@ -486,4 +495,27 @@ EOT;
         }
     }
 
+    function restExport()
+    {
+        $pictures = PictureModel::select('id', 'name')->get();
+
+        $boxs = BoxConfigModel::with(['box' => function ($query) {
+            $query->select('id', 'name');  // 必须包含外键 id，和需要的字段 name
+        }])->where('other_type', 1)->get(); //->keyBy('other_id');  // 以 other_id 字段作为键;
+        $used = [];
+        foreach ($boxs as $key => $box) {
+            if (!key_exists($box->other_id, $used)) {
+                $used[$box->other_id] = 0 + $box->number;
+            } else {
+                $used[$box->other_id] += $box->number;
+            }
+        }
+        $headings = ['藏品ID', '藏品名称', '剩余数量'];
+        $data = [];
+        foreach ($pictures as $key => $picture) {
+            $rest = max(Redis::lLen('picture_ref_' . $picture->id) - ($used[$picture->id] ?? 0), 0);
+            $data[] = [$picture->id, $picture->name, $rest];
+        }
+        return Excel::export($data)->headings($headings)->download('藏品剩余可用库存' . date('YmdHis') . '.xlsx');
+    }
 }

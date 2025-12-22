@@ -224,6 +224,7 @@ Route::group([
     //熔炉日志列表
     $router->resource('furnace_lst', FurnaceController::class);
     //数字藏品列表
+    $router->get('picture_lst/rest_export', "PictureController@restExport");
     $router->post('picture_lst/picture_ref_force', "PictureController@picture_ref_force");
     $router->get('picture_lst/picture_info', "PictureController@picture_info");
     $router->resource('picture_lst', PictureController::class);
