@@ -23,6 +23,7 @@ class GoodsOrderController extends BaseController
     protected function grid()
     {
         return Grid::make(new GoodsOrderModel(), function (Grid $grid) {
+            $grid->model()->with('user');
             $grid->column('id', 'ID');
             $grid->column('user_id', '用户信息')->display(function ($val) {
                 return (new PublicService())->get_user_info($val);
@@ -54,7 +55,8 @@ class GoodsOrderController extends BaseController
 
             // 过滤器
             $grid->filter(function (Grid\Filter $filter) {
-                $filter->panel();
+                // $filter->panel();
+                $filter->equal('user.phone', '用户手机号');
                 $filter->like('order_no', '订单号');
                 $filter->equal('goods_id', '商品ID');
                 $filter->like('goods_name', '商品名称');

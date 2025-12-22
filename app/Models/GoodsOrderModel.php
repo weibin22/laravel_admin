@@ -19,4 +19,8 @@ class GoodsOrderModel extends BaseModel
         self::STATUS_CANCELED  => '已退款',
     ];
 
+    function user()
+    {
+        return $this->belongsTo(UserModel::class, 'user_id', 'user_id');
+    }
 }
