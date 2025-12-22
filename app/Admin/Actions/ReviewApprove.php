@@ -64,7 +64,7 @@ class ReviewApprove extends RowAction
 
         // 美化按钮
         $button = '<a href="javascript:void(0)"
-                       title="拒绝"
+                       title="通过"
                        data-toggle="tooltip"
                        style="transition: all 0.2s;"
                        onmouseover="this.style.transform=\'scale(1.05)\'"

@@ -42,7 +42,7 @@ class ReviewReject extends RowAction
         // 美化按钮：蓝色、圆角、带图标、有提示
         $this->setHtmlAttribute([
             'class' => 'btn btn-primary btn-sm rounded-pill shadow-sm',
-            'title' => '通过',
+            'title' => '拒绝',
             'data-toggle' => 'tooltip',
         ]);
 
