@@ -497,7 +497,7 @@ EOT;
 
     function restExport()
     {
-        $pictures = PictureModel::select('id', 'name')->get();
+        $pictures = PictureModel::select('id', 'name', 'money_up')->get();
 
         $boxs = BoxConfigModel::with(['box' => function ($query) {
             $query->select('id', 'name');  // 必须包含外键 id，和需要的字段 name
@@ -510,11 +510,11 @@ EOT;
                 $used[$box->other_id] += $box->number;
             }
         }
-        $headings = ['藏品ID', '藏品名称', '剩余数量'];
+        $headings = ['藏品ID', '藏品名称', '剩余数量', '寄售价格上限'];
         $data = [];
         foreach ($pictures as $key => $picture) {
             $rest = max(Redis::lLen('picture_ref_' . $picture->id) - ($used[$picture->id] ?? 0), 0);
-            $data[] = [$picture->id, $picture->name, $rest];
+            $data[] = [$picture->id, $picture->name, $rest, $picture->money_up];
         }
         return Excel::export($data)->headings($headings)->download('藏品剩余可用库存' . date('YmdHis') . '.xlsx');
     }
