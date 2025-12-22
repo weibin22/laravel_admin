@@ -30,7 +30,9 @@ class ShoppingReviewController extends AdminController
         });
         $grid->column('content', '文字评价')->limit(50);
         $grid->column('images', '晒图')->display(function ($images) {
-            if (!$images) return '';
+            if (count($images) == 1 && empty(collect($images)[0])) {
+                return '';
+            }
             return collect($images)->take(3)->map(function ($url) {
                 return "<img src='" . Storage::disk('public')->url($url) . "' style='max-width:60px;max-height:60px;margin:2px;' />";
             })->implode('');
