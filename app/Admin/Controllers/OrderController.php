@@ -42,7 +42,7 @@ class OrderController extends BaseController
                 } elseif ($val == OrderModel::STATUS_REFUND) {
                     return "<strong style='color:red;'>" . OrderModel::$statusMap[$val] . "</strong>";
                 }
-                return $val;
+                return OrderModel::$statusMap[$val];
             });
             $grid->column("pay_status", "支付状态")->display(function ($val) {
                 return OrderModel::$payStatusMap[$val];
