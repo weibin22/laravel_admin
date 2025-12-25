@@ -39,7 +39,7 @@ class UserPointsController extends BaseController
                 return number_format($value, 2);
             });
 
-            $grid->column('current_points', '当前积分')->display(function ($value) {
+            $grid->column('current_points', '当前积分')->sortable()->display(function ($value) {
                 return number_format($value, 2);
             });
 
