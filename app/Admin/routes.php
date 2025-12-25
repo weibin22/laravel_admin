@@ -161,6 +161,7 @@ Route::group([
     $router->resource("user_address_lst", UserAddressController::class);
     $router->resource("user_passport", UserPassportController::class);
     $router->resource("user_behavior", UserTaskProgressController::class);
+    $router->resource("user_point", UserPointsController::class);
 
 
     /***************************************************************************************/
