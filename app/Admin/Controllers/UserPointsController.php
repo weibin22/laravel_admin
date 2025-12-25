@@ -43,9 +43,9 @@ class UserPointsController extends BaseController
                 return number_format($value, 2);
             });
 
-            $grid->column('created_at', '创建时间')->display(function ($timestamp) {
-                return $timestamp ? date('Y-m-d H:i:s', $timestamp) : '-';
-            });
+            // $grid->column('created_at', '创建时间')->display(function ($timestamp) {
+            //     return $timestamp ? date('Y-m-d H:i:s', $timestamp) : '-';
+            // });
 
             $grid->column('updated_at', '更新时间')->display(function ($timestamp) {
                 return $timestamp ? date('Y-m-d H:i:s', $timestamp) : '-';
