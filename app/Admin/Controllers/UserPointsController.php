@@ -30,6 +30,8 @@ class UserPointsController extends BaseController
                 $actions->disableEdit();
                 $actions->disableView(); // 如果想保留详情，可开启
             });
+            $grid->disableRowSelector();
+            $grid->disableBatchActions();
             $grid->column('id', '主键ID')->sortable();
 
             $grid->column('user.phone', '用户手机')->copyable();
