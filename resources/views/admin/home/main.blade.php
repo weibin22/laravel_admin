@@ -93,7 +93,7 @@
         color: red
     }
 
-    .main_btn > p {
+    .main_btn>p {
         height: 40px;
     }
 
@@ -114,7 +114,8 @@
         transition: background 0.2s ease-in-out;
     }
 
-    .layuimini-notice-title, .layuimini-notice-label {
+    .layuimini-notice-title,
+    .layuimini-notice-label {
         padding-right: 70px !important;
         text-overflow: ellipsis !important;
         overflow: hidden !important;
@@ -267,6 +268,20 @@
                                             </div>
                                         </div>
                                     </div>
+                                    {{--优先购总数--}}
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>优先购总数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$purchase_num}}</h1>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
 
 
                                     {{--二级总交易额
@@ -279,147 +294,146 @@
                                                 <div class="panel-content">
                                                     <h1 class="no-margins">{{$today_acount}}</h1>
 
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{--今日求购交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{--求购总交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{--今日委托交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{--委托总交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{--今日抽签交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{--抽签总交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{--今日总交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{--总交易额
-                                    <div class="layui-col-xs2">
-                                        <div class="panel layui-bg-number top-panel">
-                                            <div class="panel-body">
-                                                <div class="panel-title">
-                                                    <h5>今日注册人数</h5>
-                                                </div>
-                                                <div class="panel-content">
-                                                    <h1 class="no-margins">{{$today_acount}}</h1>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>--}}
-
-
                                 </div>
-
                             </div>
-
                         </div>
-
                     </div>
 
-                </div>
+                    {{--今日求购交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
 
+                </div>
             </div>
         </div>
     </div>
+    {{--求购总交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+
+{{--今日委托交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+{{--委托总交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+
+{{--今日抽签交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+{{--抽签总交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+
+{{--今日总交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>
+{{--总交易额
+                                    <div class="layui-col-xs2">
+                                        <div class="panel layui-bg-number top-panel">
+                                            <div class="panel-body">
+                                                <div class="panel-title">
+                                                    <h5>今日注册人数</h5>
+                                                </div>
+                                                <div class="panel-content">
+                                                    <h1 class="no-margins">{{$today_acount}}</h1>
+
+</div>
+</div>
+</div>
+</div>--}}
+
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
 </div>
 <script>
-    layui.use(['layer'], function () {
+    layui.use(['layer'], function() {
         var $ = layui.jquery,
             layer = layui.layer;
     });
-
 </script>
 @include('admin.layout.bone_footer')

@@ -2,14 +2,20 @@
 
 namespace App\Admin\Controllers;
 
+use App\Models\PictureUserLogModel;
+use App\Models\PictureUserModel;
+use App\Models\PropModel;
+use App\Models\PropUserModel;
 use App\Models\UserModel;
+use App\Models\UserPassportModel;
+use App\Models\UserTaskProgressModel;
 use App\Services\CurlClass;
 use App\Services\UrlsClass;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Http\Controllers\AdminController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Redis;
 
 class HomeController extends AdminController
 {
@@ -83,6 +89,43 @@ class HomeController extends AdminController
             "tiaoshi" => 'ys9qww8h'
         ]);
 
+        //获取系统配置
+        $system_config_str = Redis::get("system_config_info");
+        //创世徽章优先购次数
+        $badge_remaining = 0;
+        $prop_id = 0;
+        if ($system_config_str) {
+            $system_config = json_decode(unserialize($system_config_str), true);
+            $prop_id = $system_config['purchaes_prop_id'];
+            $badge_config = json_decode($system_config['genesis_badge']);
+            $badge_ids = array_column($badge_config, 'picture_id');
+            $badge_count = PictureUserModel::where('status', '!=', 0)->whereIn('picture_id', $badge_ids)->select('picture_id', DB::raw('count(*) as num'))
+                ->groupBy('picture_id')->get()->pluck('num', 'picture_id');
+            $badge_used_count = DB::table('ink_badge_privilege_usage')->where('year_month', '=', date('Ym'))->select('picture_id', DB::raw('sum(used_count) as num'))
+                ->groupBy('picture_id')->get()->pluck('num', 'picture_id');
+            foreach ($badge_count as $picture_id => $count) {
+                $badge_remaining += $count * (array_column($badge_config, 'monthly_limit', 'picture_id')[$picture_id] ?? 0) - ($badge_used_count[$picture_id] ?? 0);
+            }
+        }
+        //通行证优先购次数
+        $passport_remaining = 0;
+        //总共
+        $now = time();
+        $passport_num = UserPassportModel::whereHas('passport', function ($query) use ($now) {
+            $query->where('status', 1)
+                ->where('start_time', '<=', $now)
+                ->where('end_time', '>=', $now);
+        })->sum('priority_monthly_purchase_limit');
+        $passport_used = UserTaskProgressModel::where('task_type', '=', 4)->where('record_key', '=', date('Ym'))->sum('progress');
+        $passport_remaining = $passport_num - $passport_used;
+
+        $prop_remaining = 0;
+        if ($prop_id) {
+            $prop_remaining = intval((new PropUserModel())
+                ->query()
+                ->where("prop_id", "=", $prop_id)
+                ->sum('number'));
+        }
 
         return view('admin.home.main', [
             "all_acount" => $all_acount,
@@ -93,6 +136,7 @@ class HomeController extends AdminController
             "official_all_price" => $official_all_price,
             "official_day_price" => $official_day_price,
             "day_people_number" => $day_people_number['data']['bit_count']??0,
+            "purchase_num" => $badge_remaining + $passport_remaining + $prop_remaining,
         ]);
     }
 
