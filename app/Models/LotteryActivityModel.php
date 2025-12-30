@@ -10,6 +10,9 @@ class LotteryActivityModel extends BaseModel
     use SoftDeletes;
     protected $table = 'ink_lottery_activity';
 
+    const TYPE_NAMELIST = 1;  //名单
+    const TYPE_POINTS = 2;    //积分
+    const TYPE_ACTIVITY = 3;    //拉新活动
     protected $fillable = [
         'name',
         'description',

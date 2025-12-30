@@ -34,6 +34,15 @@ class LotteryActivityController extends AdminController
 
             $grid->column('id')->sortable();
             $grid->column('name')->editable();
+            $grid->column('type', '类型')->display(function ($type) {
+                $map = [
+                    LotteryActivityModel::TYPE_NAMELIST  => '名单',
+                    LotteryActivityModel::TYPE_POINTS     => '积分',
+                    LotteryActivityModel::TYPE_ACTIVITY   => '拉新活动',
+                ];
+
+                return $map[$type] ?? '未知';
+            });
             $grid->column('start_at', '开始时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
             $grid->column('end_at', '结束时间')->display(fn($v) => $v?->format('Y-m-d H:i'));
             $grid->column('max_draws_per_user', '用户总次数限制')->editable();
