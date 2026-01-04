@@ -25,7 +25,7 @@ class LotteryPrizeModel extends BaseModel
         1 => '数字藏品',
         2 => '道具',
         3 => '盲盒',
-        4 => '实物',
+        // 4 => '实物',
         5 => '积分',
     ];
 
