@@ -192,7 +192,7 @@ class LotteryActivityController extends AdminController
                         1 => PictureModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
                         2 => PropModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
                         3 => BoxModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
-                        4 => PhysicalGoodModel::find($prize['target_id'] ?? 0, ['id', 'name', 'image']),
+                        4 => PhysicalGoodModel::find($prize['target_id'] ?? 0, ['id', 'name', 'cover_image as image']),
                         default => null,
                     };
 
