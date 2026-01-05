@@ -33,7 +33,7 @@ class PhysicalGoodController extends BaseController
                 $filter->equal('id');
 
             });
-            $grid->model()->order('id', 'desc');
+            $grid->model()->orderBy('id', 'desc');
         });
     }
 
