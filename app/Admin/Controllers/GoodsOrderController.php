@@ -62,6 +62,7 @@ class GoodsOrderController extends BaseController
                 $filter->like('goods_name', '商品名称');
                 $filter->equal('status', '订单状态')->select(GoodsOrderModel::$statusLabels);
             });
+            $grid->model()->order('id', 'desc');
         });
     }
 
