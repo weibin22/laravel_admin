@@ -87,6 +87,7 @@ class GoodsOrderController extends BaseController
                 'id' => '记录id',
                 'user.phone' => '用户手机号',
                 'order_no' => '订单号',
+                'goods_name' => '商品名称',
                 'consignee_name' => '收货人',
                 'consignee_phone' => '收货人手机',
                 'consignee_address' => '收货地址',
