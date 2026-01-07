@@ -23,4 +23,8 @@ class GoodsOrderModel extends BaseModel
     {
         return $this->belongsTo(UserModel::class, 'user_id', 'user_id');
     }
+    function goods()
+    {
+        return $this->belongsTo(PhysicalGoodModel::class, 'goods_id', 'id');
+    }
 }

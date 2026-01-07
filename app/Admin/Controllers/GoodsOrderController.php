@@ -23,7 +23,7 @@ class GoodsOrderController extends BaseController
     protected function grid()
     {
         return Grid::make(new GoodsOrderModel(), function (Grid $grid) {
-            $grid->model()->with('user');
+            $grid->model()->with('user')->with('goods');
             $grid->column('id', 'ID');
             $grid->column('user_id', '用户信息')->display(function ($val) {
                 return (new PublicService())->get_user_info($val);
@@ -61,6 +61,27 @@ class GoodsOrderController extends BaseController
                 $filter->equal('goods_id', '商品ID');
                 $filter->like('goods_name', '商品名称');
                 $filter->equal('status', '订单状态')->select(GoodsOrderModel::$statusLabels);
+            });
+            // 开启导出
+            $grid->export()->titles([
+                'id' => '导入编号',
+                'order_no' => '网店订单号',
+                'consignee_name' => '收货人',
+                'consignee_phone' => '手机',
+                'consignee_address' => '收货地址',
+                'heji' => '应收合计',
+                'qudao' => '销售渠道名称',
+                'goods.barcode' => '条码',
+                'goods.goods_code' => '货品编号',
+                'quantity' => '数量',
+                'danjia' => '单价',
+            ])->rows(function ($rows) {
+                foreach ($rows as &$row) {
+                    $row['heji'] = 1;
+                    $row['qudao'] = "光明在望";
+                    $row['danjia'] = 1;
+                }
+                return $rows;
             });
         });
     }
