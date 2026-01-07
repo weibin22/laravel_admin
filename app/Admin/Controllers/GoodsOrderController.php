@@ -63,7 +63,7 @@ class GoodsOrderController extends BaseController
                 $filter->equal('status', '订单状态')->select(GoodsOrderModel::$statusLabels);
             });
             // 开启导出
-            /* $grid->export()->titles([
+            $grid->export()->titles([
                 'id' => '导入编号',
                 'order_no' => '网店订单号',
                 'consignee_name' => '收货人',
@@ -82,8 +82,8 @@ class GoodsOrderController extends BaseController
                     $row['danjia'] = 1;
                 }
                 return $rows;
-            }); */
-            $grid->export()->titles([
+            });
+            /*  $grid->export()->titles([
                 'id' => '记录id',
                 'user.phone' => '用户手机号',
                 'order_no' => '订单号',
@@ -94,7 +94,7 @@ class GoodsOrderController extends BaseController
                 'quantity' => '数量',
                 'goods.barcode' => '条码',
                 'goods.goods_code' => '货品编号',
-            ]);
+            ]); */
         });
     }
 
