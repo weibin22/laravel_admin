@@ -8,6 +8,8 @@ use App\Services\PublicService;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
 use Dcat\Admin\Widgets\Form as WidgetForm;
+use Dcat\Admin\Widgets\Modal;
+use Dcat\EasyExcel\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -95,6 +97,17 @@ class GoodsOrderController extends BaseController
                 'goods.barcode' => '条码',
                 'goods.goods_code' => '货品编号',
             ]);
+            // === 关键：工具栏添加“批量导入物流”按钮 ===
+            $grid->tools(function (Grid\Tools $tools) {
+                $tools->append(
+                    Modal::make()
+                        ->lg()
+                        ->title('批量导入物流信息')
+                        ->body(view('admin.goods-order.import-express-form')) // 我们稍后创建这个视图
+                        ->onLoad($this->getImportModalScript())
+                        ->button('<button class="btn btn-success btn-sm"><i class="feather icon-upload"></i> 批量导入物流</button>')
+                );
+            });
         });
     }
 
@@ -169,5 +182,124 @@ class GoodsOrderController extends BaseController
             'status'  => true,
             'message' => '更新成功',
         ]);
+    }
+
+    // 模态框加载后的 JS（Ajax 提交）
+    protected function getImportModalScript()
+    {
+        $url = admin_url('goods_order_lst/import-express'); // 注意：根据你的路由调整
+
+        return <<<JS
+$('#import-express-form').on('submit', function(e) {
+    e.preventDefault();
+
+    var formData = new FormData(this);
+    var submitBtn = $(this).find('button[type=submit]');
+    submitBtn.prop('disabled', true).html('<i class="feather icon-loader spin"></i> 导入中...');
+
+    $.ajax({
+        url: '{$url}',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(res) {
+            if (res.status) {
+                swal({title: '成功', html: res.message, icon: 'success', button: '确定'})
+                    .then(() => location.reload());
+            } else {
+                swal({title: '失败', text: res.message, icon: 'error'});
+            }
+        },
+        error: function() {
+            swal({title: '错误', text: '服务器异常，请重试', icon: 'error'});
+        },
+        complete: function() {
+            submitBtn.prop('disabled', false).html('开始导入');
+        }
+    });
+});
+JS;
+    }
+    public function importExpress(Request $request)
+    {
+        $file = $request->file('excel_file');
+
+        if (!$file || !$file->isValid()) {
+            return response()->json(['status' => false, 'message' => '请上传有效的 Excel 文件']);
+        }
+
+        try {
+            $updatedCount = 0;
+            $failRows = [];
+
+            Excel::import($file)->first()->chunk(1000, function ($collection) use (&$updatedCount, &$failRows) {
+                foreach ($collection as $row) {
+                    // $row 是关联数组，直接用键取值
+                    $orderNo = trim($row['网店订单号'] ?? $row['订单号'] ?? $row['order_no'] ?? '');
+
+                    if (empty($orderNo)) {
+                        $failRows[] = "订单号为空，已跳过";
+                        continue;
+                    }
+
+                    $expressCompany = trim($row['物流公司'] ?? $row['快递公司'] ?? $row['express_company'] ?? '');
+                    $expressNo = trim($row['物流单号'] ?? $row['快递单号'] ?? $row['express_no'] ?? '');
+
+                    if (empty($expressCompany) && empty($expressNo)) {
+                        $failRows[] = "订单 {$orderNo}：物流信息全为空，已跳过";
+                        continue;
+                    }
+
+                    // 处理可能的科学计数法（虽然你的文件是字符串，但保险）
+                    if (is_numeric($orderNo) && strpos((string)$orderNo, 'E') !== false) {
+                        $orderNo = sprintf('%.0f', $orderNo);
+                    }
+
+                    $order = GoodsOrderModel::where('order_no', $orderNo)->first();
+
+                    if (!$order) {
+                        $failRows[] = "未找到订单：{$orderNo}";
+                        continue;
+                    }
+
+                    $changed = false;
+                    if (!empty($expressCompany) && $order->express_company !== $expressCompany) {
+                        $order->express_company = $expressCompany;
+                        $changed = true;
+                    }
+                    if (!empty($expressNo) && $order->express_no !== $expressNo) {
+                        $order->express_no = $expressNo;
+                        $changed = true;
+                    }
+
+                    if ($changed) {
+                        $order->status = GoodsOrderModel::STATUS_SHIPPED;
+                        $order->save();
+                        $updatedCount++;
+                    } else {
+                        $failRows[] = "信息无更新：{$orderNo}";
+                    }
+                }
+            });
+
+            $message = "导入完成！成功更新 {$updatedCount} 条订单物流信息";
+            if ($failRows) {
+                $message .= "<br><span style='color:#d44950;'>失败/跳过 " . count($failRows) . " 条：</span><ul><li>" .
+                    implode('</li><li>', $failRows) . '</li></ul>';
+            }
+
+            return response()->json([
+                'status'  => true,
+                'message' => $message,
+                'swal'    => true
+            ]);
+        } catch (\Exception $e) {
+            // Log::error('订单物流导入失败', ['error' => $e->getMessage()]);
+            return response()->json([
+                'status'  => false,
+                'message' => '导入失败：' . $e->getMessage()
+            ]);
+        }
     }
 }

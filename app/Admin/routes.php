@@ -274,6 +274,7 @@ Route::group([
     /****************************       实物管理      ***************************************/
     /**************************************************************************************/
     $router->resource('goods_lst', PhysicalGoodController::class);
+    $router->post('goods_order_lst/import-express', "GoodsOrderController@importExpress");
     $router->resource('goods_order_lst', GoodsOrderController::class);
     $router->resource('order_review', ShoppingReviewController::class);
 
