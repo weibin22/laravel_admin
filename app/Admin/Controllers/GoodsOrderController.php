@@ -12,6 +12,7 @@ use Dcat\Admin\Widgets\Modal;
 use Dcat\EasyExcel\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class GoodsOrderController extends BaseController
 {
@@ -233,59 +234,81 @@ JS;
             $updatedCount = 0;
             $failRows = [];
 
-            Excel::import($file)->first()->chunk(1000, function ($collection) use (&$updatedCount, &$failRows) {
+            // 收集所有行（chunk 用于大文件分块读取）
+            $rows = [];
+            Excel::import($file)->first()->chunk(1000, function ($collection) use (&$rows) {
                 foreach ($collection as $row) {
-                    // $row 是关联数组，直接用键取值
-                    $orderNo = trim($row['网店订单号'] ?? $row['订单号'] ?? $row['order_no'] ?? '');
-
-                    if (empty($orderNo)) {
-                        $failRows[] = "订单号为空，已跳过";
-                        continue;
-                    }
-
-                    $expressCompany = trim($row['物流公司'] ?? $row['快递公司'] ?? $row['express_company'] ?? '');
-                    $expressNo = trim($row['物流单号'] ?? $row['快递单号'] ?? $row['express_no'] ?? '');
-
-                    if (empty($expressCompany) && empty($expressNo)) {
-                        $failRows[] = "订单 {$orderNo}：物流信息全为空，已跳过";
-                        continue;
-                    }
-
-                    // 处理可能的科学计数法（虽然你的文件是字符串，但保险）
-                    if (is_numeric($orderNo) && strpos((string)$orderNo, 'E') !== false) {
-                        $orderNo = sprintf('%.0f', $orderNo);
-                    }
-
-                    $order = GoodsOrderModel::where('order_no', $orderNo)->first();
-
-                    if (!$order) {
-                        $failRows[] = "未找到订单：{$orderNo}";
-                        continue;
-                    }
-
-                    $changed = false;
-                    if (!empty($expressCompany) && $order->express_company !== $expressCompany) {
-                        $order->express_company = $expressCompany;
-                        $changed = true;
-                    }
-                    if (!empty($expressNo) && $order->express_no !== $expressNo) {
-                        $order->express_no = $expressNo;
-                        $changed = true;
-                    }
-
-                    if ($changed) {
-                        $order->status = GoodsOrderModel::STATUS_SHIPPED;
-                        $order->save();
-                        $updatedCount++;
-                    } else {
-                        $failRows[] = "信息无更新：{$orderNo}";
-                    }
+                    $rows[] = $row;
                 }
             });
 
+            // 逐行处理（线性、直观）
+            foreach ($rows as $row) {
+                $orderNo = trim($row['网店订单号'] ?? $row['订单号'] ?? $row['order_no'] ?? '');
+
+                if (empty($orderNo)) {
+                    $failRows[] = "订单号为空，已跳过";
+                    continue;
+                }
+
+                $expressCompany = trim($row['物流公司'] ?? $row['快递公司'] ?? $row['express_company'] ?? '');
+                $expressNo = trim($row['物流单号'] ?? $row['快递单号'] ?? $row['express_no'] ?? '');
+
+                if (empty($expressCompany) && empty($expressNo)) {
+                    $failRows[] = "订单 {$orderNo}：物流信息全为空，已跳过";
+                    continue;
+                }
+
+                // 处理科学计数法
+                if (is_numeric($orderNo) && strpos((string)$orderNo, 'E') !== false) {
+                    $orderNo = sprintf('%.0f', $orderNo);
+                }
+
+                // 只查询子表（GoodsOrderModel）
+                $goodsOrder = GoodsOrderModel::where('order_no', $orderNo)->first();
+
+                if (!$goodsOrder) {
+                    $failRows[] = "未找到订单记录：{$orderNo}";
+                    continue;
+                }
+
+                $changed = false;
+
+                // 判断子表物流字段是否有变化
+                if (!empty($expressCompany) && $goodsOrder->express_company !== $expressCompany) {
+                    $goodsOrder->express_company = $expressCompany;
+                    $changed = true;
+                }
+                if (!empty($expressNo) && $goodsOrder->express_no !== $expressNo) {
+                    $goodsOrder->express_no = $expressNo;
+                    $changed = true;
+                }
+
+                // 只有物流有变化时，才执行事务更新
+                if ($changed) {
+                    try {
+                        DB::transaction(function () use ($goodsOrder, $orderNo) {
+                            // 1. 更新子表物流字段（已经在上面赋值）
+                            // 2. 更新子表状态为已发货
+                            $goodsOrder->status = GoodsOrderModel::STATUS_SHIPPED;
+                            $goodsOrder->save();
+
+                            // 3. 更新主表状态为4（主表记录肯定存在，直接更新）
+                            OrderModel::where('order_no', $orderNo)->where('status', OrderModel::STATUS_ONE)->update(['status' => OrderModel::STATUS_SHIPPED]);
+                        });
+
+                        $updatedCount++;
+                    } catch (\Exception $e) {
+                        $failRows[] = "订单 {$orderNo} 更新失败（事务回滚）：{$e->getMessage()}";
+                    }
+                } else {
+                    $failRows[] = "订单 {$orderNo}：物流信息无变化";
+                }
+            }
+
             $message = "导入完成！成功更新 {$updatedCount} 条订单物流信息";
             if ($failRows) {
-                $message .= "<br><span style='color:#d44950;'>失败/跳过 " . count($failRows) . " 条：</span><ul><li>" .
+                $message .= "<br><span style='color:#d44950;'>有 " . count($failRows) . " 条失败/跳过：</span><ul><li>" .
                     implode('</li><li>', $failRows) . '</li></ul>';
             }
 
@@ -295,10 +318,10 @@ JS;
                 'swal'    => true
             ]);
         } catch (\Exception $e) {
-            // Log::error('订单物流导入失败', ['error' => $e->getMessage()]);
+            Log::error('订单物流导入严重错误', ['error' => $e->getMessage()]);
             return response()->json([
                 'status'  => false,
-                'message' => '导入失败：' . $e->getMessage()
+                'message' => '导入过程发生严重错误：' . $e->getMessage()
             ]);
         }
     }
