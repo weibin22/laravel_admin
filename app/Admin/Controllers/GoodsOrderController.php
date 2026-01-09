@@ -7,11 +7,9 @@ use App\Models\OrderModel;
 use App\Services\PublicService;
 use Dcat\Admin\Form;
 use Dcat\Admin\Grid;
-use Dcat\Admin\Widgets\Form as WidgetForm;
 use Dcat\Admin\Widgets\Modal;
 use Dcat\EasyExcel\Excel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 
 class GoodsOrderController extends BaseController
@@ -318,7 +316,7 @@ JS;
                 'swal'    => true
             ]);
         } catch (\Exception $e) {
-            Log::error('订单物流导入严重错误', ['error' => $e->getMessage()]);
+            // Log::error('订单物流导入严重错误', ['error' => $e->getMessage()]);
             return response()->json([
                 'status'  => false,
                 'message' => '导入过程发生严重错误：' . $e->getMessage()
