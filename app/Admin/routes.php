@@ -229,6 +229,7 @@ Route::group([
     $router->post('picture_lst/picture_ref_force', "PictureController@picture_ref_force");
     $router->get('picture_lst/picture_info', "PictureController@picture_info");
     $router->resource('picture_lst', PictureController::class);
+    $router->resource('picture_config', PictureConfigController::class);
     //用户数字藏品列表
     $router->resource('picture_user_lst', PictureUserController::class);
     //用户数字藏品日志列表
