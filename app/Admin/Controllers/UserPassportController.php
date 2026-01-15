@@ -33,6 +33,7 @@ class UserPassportController extends AdminController
             $grid->column('id', 'ID');
             $grid->column('user.phone', '手机号')
                 ->copyable();                 // 一键复制手机号
+            $grid->column('user.nikename', '昵称');
             // $grid->column('user_id', '用户ID');
             // $grid->column('passport_id', '通行证ID');
             $grid->column('passport.title', '赛季名称')
