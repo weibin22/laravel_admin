@@ -56,7 +56,7 @@ class PictureUserController extends BaseController
                     $nft_del_time = date("Y-m-d H:i:s",$this->nft_del_time);
                 }
                 $data[] = [
-                    PictureUserModel::$nftDelStatusMap[$this->nft_del_status],
+                    PictureUserModel::$nftDelStatusMap[$this->nft_del_status] ?? '未知',
                     $this->nft_del_remark,
                     $nft_del_time
                 ];
