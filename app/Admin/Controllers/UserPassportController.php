@@ -116,6 +116,7 @@ class UserPassportController extends AdminController
                 'passport.title' => '通行证名称',
                 'level' => '等级',
                 'exp' => '经验',
+                'updated_at' => '更新时间',
             ]);
         });
     }
