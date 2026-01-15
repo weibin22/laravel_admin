@@ -63,6 +63,10 @@ class UserPassportController extends AdminController
                 return $v ? date('Y-m-d H:i', $v) : '-';
             });
             // $grid->column('updated_at')->display(function ($v) {
+            $grid->column('updated_at')->display(function ($v) {
+                return $v ? date('Y-m-d H:i', $v) : '-';
+            })->sortable();
+            // $grid->column('updated_at')->display(function ($v) {
             //     return $v ? date('Y-m-d H:i', $v) : '-';
             // });
 
