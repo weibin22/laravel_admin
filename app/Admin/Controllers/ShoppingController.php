@@ -205,7 +205,7 @@ EOT;
                 $form->select('other_type', "来源")->options(ShoppingModel::$otherTypeMap)->load('other_id', 'shopping_lst/good_other_info')->required();
                 $form->select('other_id', "关联信息")->required();
                 $form->number('all_stock', "总库存")->default(0)->min(0)->max(99999999999)->required();
-                $form->number('is_buy_number', "限购数量")->min(0)->max(99999999999)->required();
+                $form->number('is_buy_number', "限购数量")->min(0)->max(99999999999)->required()->help('公售阶段限购数量');
                 $form->decimal('price', "价格/元")->default(0)->required();
                 $form->radio('status', "状态")->options(ShoppingModel::$statusMap)->default(ShoppingModel::STATUS_NO)->required();
                 $form->switch('is_daily_limit', '日限购')->default(0)->help("是否需要进行日限购(会消耗每日兑换次数)");
@@ -226,10 +226,11 @@ EOT;
                     return date("Y-m-d H:i:s", $paths);
                 })->required();
                 $form->editor('story', "详情")->imageUrl('public_lst/upload_info')->imageDirectory("picture/story")->required();
-            })->tab('白名单', function (Form $form) {
+            })->tab('优先购', function (Form $form) {
 
-                $form->radio('is_white_status', "是否有白名单")->options(ShoppingModel::$isWhiteStatusMap)->default(ShoppingModel::IS_WHITE_STATUS_NO)->required();
-                $form->datetime("white_start_time", "白名单开始时间")->saving(function ($v) {
+                $form->radio('is_white_status', "是否开启优先购")->options(ShoppingModel::$isWhiteStatusMap)->default(ShoppingModel::IS_WHITE_STATUS_NO)->required();
+                $form->number('priority_limit', '优先购限购数');
+                $form->datetime("white_start_time", "优先购开始时间")->help('请设置小于开始时间')->saving(function ($v) {
                     return strtotime($v);
                 })->customFormat(function ($paths) {
                     return date("Y-m-d H:i:s", $paths);
