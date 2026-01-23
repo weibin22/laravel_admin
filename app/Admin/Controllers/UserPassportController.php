@@ -113,6 +113,7 @@ class UserPassportController extends AdminController
             $grid->export()->titles([
                 'user.phone'   => '手机号',
                 'user.nickname' => '用户昵称',
+                'user.account' => '用户账号',
                 'user_id' => '用户ID',
                 'passport.title' => '通行证名称',
                 'level' => '等级',
