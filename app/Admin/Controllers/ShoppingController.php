@@ -204,12 +204,18 @@ EOT;
 
                 $form->select('other_type', "来源")->options(ShoppingModel::$otherTypeMap)->load('other_id', 'shopping_lst/good_other_info')->required();
                 $form->select('other_id', "关联信息")->required();
-                $form->number('all_stock', "总库存")->default(0)->min(0)->max(99999999999)->required()->when($form->isEditing(), function (Form\Field $field) {
-                    $field->readonly();  // 或 $field->disable();
-                });
-                $form->number('is_buy_number', "限购数量")->min(0)->max(99999999999)->required()->help('公售阶段限购数量')->when($form->isEditing(), function (Form\Field $field) {
-                    $field->readonly();  // 或 $field->disable();
-                });
+                if ($form->isEditing()) {
+                    $form->display('all_stock', '总库存');  // 编辑时显示为纯文本，不可改
+                } else {
+                    $form->number('all_stock', "总库存")->default(0)->min(0)->max(99999999999)->required();
+                }
+
+                if ($form->isEditing()) {
+                    $form->display('is_buy_number', "限购数量");  // 编辑时显示为纯文本，不可改
+                } else {
+                    $form->number('is_buy_number', "限购数量")->min(0)->max(99999999999)->required()->help('公售阶段限购数量');
+                }
+
                 $form->decimal('price', "价格/元")->default(0)->required();
                 $form->radio('status', "状态")->options(ShoppingModel::$statusMap)->default(ShoppingModel::STATUS_NO)->required();
                 $form->switch('is_daily_limit', '日限购')->default(0)->help("是否需要进行日限购(会消耗每日兑换次数)");
@@ -233,9 +239,11 @@ EOT;
             })->tab('优先购', function (Form $form) {
 
                 $form->radio('is_white_status', "是否开启优先购")->options(ShoppingModel::$isWhiteStatusMap)->default(ShoppingModel::IS_WHITE_STATUS_NO)->required();
-                $form->number('priority_limit', '优先购限购数')->when($form->isEditing(), function (Form\Field $field) {
-                    $field->readonly();  // 或 $field->disable();
-                });
+                if ($form->isEditing()) {
+                    $form->display('priority_limit', '优先购限购数');  // 编辑时显示为纯文本，不可改
+                } else {
+                    $form->number('priority_limit', '优先购限购数');
+                }
                 $form->datetime("white_start_time", "优先购开始时间")->help('请设置小于开始时间')->saving(function ($v) {
                     return strtotime($v);
                 })->customFormat(function ($paths) {
