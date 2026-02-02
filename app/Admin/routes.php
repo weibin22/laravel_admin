@@ -267,6 +267,7 @@ Route::group([
     //官方商城列表
     $router->get('shopping_lst/all_info', "ShoppingController@all_info");
     $router->get('shopping_lst/good_other_info', "ShoppingController@good_other_info");
+    $router->get('shopping_lst/good_other_info2', "ShoppingController@good_other_info2");
     $router->resource('shopping_lst', ShoppingController::class);
     //白名单列表
     $router->resource('shopping_white_user_lst', ShoppingWhiteUserController::class);

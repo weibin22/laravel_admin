@@ -257,7 +257,7 @@ EOT;
             })->tab('是否消耗', function (Form $form) {
 
                 $form->radio('is_consume_status', "是否有消耗")->options(ShoppingModel::$isConsumeStatusMap)->default(ShoppingModel::IS_CONSUME_STATUS_NO)->required();
-                $form->select('consume_type', "消耗类型")->options(ShoppingModel::$otherTypeMap)->load('consume_id', 'shopping_lst/good_other_info');
+                $form->select('consume_type', "消耗类型")->options(ShoppingModel::$otherTypeMap)->load('consume_id', 'shopping_lst/good_other_info2');
                 $form->select('consume_id', "消耗信息");
                 $form->number('consume_number', "消耗数量")->default(0)->min(0)->max(99999999999);
             })->tab('是否可积分支付', function (Form $form) {
@@ -275,6 +275,44 @@ EOT;
     }
 
     public function good_other_info(Request $request)
+    {
+        $type = $request->get('q');
+
+        $public_service = new PublicService();
+        if ($type == 1) { //数字藏品
+            $data = (new PictureModel())
+                ->query()
+                ->where("iden_type", "=", PictureModel::IDEN_TYPE_OFFICIAL)
+                ->get(['id', 'name as text'])
+                ->toArray();
+            $data = array_column($data, null, "id");
+        } elseif ($type == 2) { //道具
+            $data = $public_service->prop_info();
+        } elseif ($type == 3) {    //盲盒
+            $data = $public_service->box_info();
+        } elseif ($type == 4) {  //PFP
+            $data = $public_service->pfp_info();
+        } elseif ($type == BaseModel::OHTER_TYPE_GOODS) { //实物
+            $data = $public_service->goods_info();
+        } elseif ($type == BaseModel::OTHER_TYPE_PASSPORT) {
+            $data = $public_service->passport_info();
+        } elseif ($type == BaseModel::OTHER_TYPE_VIRTUAL) {
+            $data = $public_service->virtual_info();
+        } else {
+            $data = [];
+        }
+
+        return $data;
+    }
+    /**
+     * @Notes: 区别于商品，消耗可以选择俱乐部的藏品
+     * @Interface
+     * @param Request $request
+     * @return void
+     * @author cwb <weibin22@126.com>
+     * @DateTime 2026-02-02
+     */
+    public function good_other_info2(Request $request)
     {
         $type = $request->get('q');
 
