@@ -116,7 +116,7 @@ class HomeController extends AdminController
                 ->where('start_time', '<=', $now)
                 ->where('end_time', '>=', $now);
         })->sum('priority_monthly_purchase_limit');
-        $passport_used = UserTaskProgressModel::where('task_type', '=', 4)->where('record_key', '=', date('Ym'))->sum('progress');
+        $passport_used = UserTaskProgressModel::where('task_type', '=', 4)->where('record_key', '=', date('Ym') . "M")->sum('progress');
         $passport_remaining = $passport_num - $passport_used;
 
         $prop_remaining = 0;
