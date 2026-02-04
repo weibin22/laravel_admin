@@ -110,7 +110,7 @@ class PublicService
         $passport_info = (new PassportModel())
             ->query()
             ->where(['status' => PassportModel::STATUS_ON])
-            ->where('start_time', '<=', $time + 3600)
+            ->where('start_time', '<=', $time + 3600 * 5)
             ->where('end_time', '>=', $time)
             ->orderByDesc('id')
             ->get(['id', 'title as text'])
