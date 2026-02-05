@@ -126,6 +126,13 @@ class BaseModel extends Model
         self::OTHER_TYPE_SHOPPING => '官方商城',
         self::OTHER_TYPE_TREND => '动态',
     ];
+    //消耗配置防傻子
+    public static $consumeTypeMap = [
+        self::OTHER_TYPE_PICTURE => '数字藏品',
+        self::OTHER_TYPE_PROP => '道具',
+        self::OTHER_TYPE_BOX => '盒子',
+        self::OTHER_TYPE_PASSPORT => '通行证',
+    ];
 
     //是否首页推荐
     const IS_RECOMMEND_STATUS_NO = 0;
