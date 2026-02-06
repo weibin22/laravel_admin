@@ -49,6 +49,8 @@ class BaseModel extends Model
     const SOURCE_TYPE_OFFICIAL_TRANSFER   = 28;
     const SOURCE_TYPE_RECYCLING            = 29;
     const SOURCE_TYPE_EXCHANGE_PASSPORT_EXP            = 30;
+    const SOURCE_TYPE_PASSPORT            = 31;
+
     public static $sourceTypeMap          = [
         self::SOURCE_TYPE_OFFICIAL          => '官方商城',
         self::SOURCE_TYPE_SYNTHESIS         => '合成',
@@ -79,6 +81,7 @@ class BaseModel extends Model
         self::SOURCE_TYPE_OFFICIAL_TRANSFER => '官方转账',
         self::SOURCE_TYPE_RECYCLING          => '熔炼',
         self::SOURCE_TYPE_EXCHANGE_PASSPORT_EXP          => '升华',
+        self::SOURCE_TYPE_PASSPORT          => '通行证奖励',
     ];
 
     //审核状态
