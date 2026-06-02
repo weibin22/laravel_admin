@@ -47,6 +47,13 @@ Route::group([
     /***************************************************************************************/
     /****************************     空投管理        ***************************************/
     /**************************************************************************************/
+    //兑换券管理
+    $router->get('redeem_voucher_lst/options', 'RedeemVoucherController@options');
+    $router->get('redeem_voucher_lst/export', 'RedeemVoucherController@export');
+    $router->get('redeem_voucher_lst/batch-create', 'RedeemVoucherController@batchCreate');
+    $router->post('redeem_voucher_lst/batch-create', 'RedeemVoucherController@batchCreate');
+    $router->resource('redeem_voucher_lst', RedeemVoucherController::class);
+
     //空投列表
     $router->resource('admin_airdrop_lst', AdminAirdropController::class);
     //删除列表
