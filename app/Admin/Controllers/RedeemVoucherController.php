@@ -206,7 +206,7 @@ class RedeemVoucherController extends BaseController
             })->useTable();
 
             $form->saving(function (Form $form) {
-                $count = (int)$form->create_count;
+                $count = (int)$this->scalarValue($form->input('create_count'));
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
