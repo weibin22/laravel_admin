@@ -105,7 +105,7 @@ class RedeemVoucherController extends BaseController
                     }
                 }
 
-                $code = $this->normalizeCode((string)$form->input('code'));
+                $code = $this->normalizeCode($this->scalarValue($form->input('code')));
                 if (!$code) {
                     $code = $this->generateUniqueCode();
                 }
@@ -119,7 +119,7 @@ class RedeemVoucherController extends BaseController
                     return $form->response()->error('兑换码已存在');
                 }
 
-                $endAt = $form->input('end_at') ?: null;
+                $endAt = $this->scalarValue($form->input('end_at')) ?: null;
                 $form->input('start_at', null);
                 $form->input('end_at', $endAt);
 
@@ -131,9 +131,10 @@ class RedeemVoucherController extends BaseController
                 }
 
                 $cleaned = $items->map(function ($item) use ($form) {
-                    $type = (int)($item['reward_type'] ?? 0);
-                    $rewardId = (int)($item['reward_id'] ?? 0);
-                    $number = max(1, (int)($item['reward_number'] ?? 1));
+                    $item = $this->arrayValue($item);
+                    $type = (int)$this->scalarValue($item['reward_type'] ?? 0);
+                    $rewardId = (int)$this->scalarValue($item['reward_id'] ?? 0);
+                    $number = max(1, (int)$this->scalarValue($item['reward_number'] ?? 1));
                     $info = $this->rewardInfo($type, $rewardId);
                     if (!$info) {
                         return $form->response()->error('奖励不存在或类型错误');
@@ -209,7 +210,7 @@ class RedeemVoucherController extends BaseController
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
-                $endAt = $form->input('end_at') ?: null;
+                $endAt = $this->scalarValue($form->input('end_at')) ?: null;
                 $form->input('start_at', null);
                 $form->input('end_at', $endAt);
 
@@ -221,9 +222,10 @@ class RedeemVoucherController extends BaseController
                 }
 
                 $cleaned = $items->map(function ($item) use ($form) {
-                    $type = (int)($item['reward_type'] ?? 0);
-                    $rewardId = (int)($item['reward_id'] ?? 0);
-                    $number = max(1, (int)($item['reward_number'] ?? 1));
+                    $item = $this->arrayValue($item);
+                    $type = (int)$this->scalarValue($item['reward_type'] ?? 0);
+                    $rewardId = (int)$this->scalarValue($item['reward_id'] ?? 0);
+                    $number = max(1, (int)$this->scalarValue($item['reward_number'] ?? 1));
                     $info = $this->rewardInfo($type, $rewardId);
                     if (!$info) {
                         return $form->response()->error('奖励不存在或类型错误');
@@ -243,13 +245,13 @@ class RedeemVoucherController extends BaseController
                         $voucher = RedeemVoucherModel::create([
                             'batch_no' => $batchNo,
                             'code' => $this->generateUniqueCode(),
-                            'title' => $form->input('title'),
-                            'status' => (int)$form->input('status'),
+                            'title' => $this->scalarValue($form->input('title')),
+                            'status' => (int)$this->scalarValue($form->input('status')),
                             'user_id' => 0,
                             'claimed_at' => null,
                             'start_at' => null,
                             'end_at' => $endAt,
-                            'remark' => $form->input('remark'),
+                            'remark' => $this->scalarValue($form->input('remark')),
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -316,6 +318,39 @@ class RedeemVoucherController extends BaseController
             default => [],
         };
         return response()->json($data);
+    }
+
+
+    private function scalarValue($value): string
+    {
+        if ($value instanceof \Illuminate\Support\Fluent) {
+            $value = $value->getAttributes();
+        }
+
+        if (is_array($value)) {
+            foreach (['value', 'text', 'id', 0] as $key) {
+                if (array_key_exists($key, $value)) {
+                    return $this->scalarValue($value[$key]);
+                }
+            }
+            $first = reset($value);
+            return $first === false ? '' : $this->scalarValue($first);
+        }
+
+        if (is_object($value)) {
+            return '';
+        }
+
+        return trim((string)$value);
+    }
+
+    private function arrayValue($value): array
+    {
+        if ($value instanceof \Illuminate\Support\Fluent) {
+            return $value->getAttributes();
+        }
+
+        return is_array($value) ? $value : [];
     }
 
     private function rewardInfo(int $type, int $id): ?array
