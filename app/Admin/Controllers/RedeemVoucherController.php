@@ -42,8 +42,9 @@ class RedeemVoucherController extends BaseController
             ]);
             $grid->column('user_id', '领取用户ID');
             $grid->column('claimed_at', '领取时间');
-            $grid->column('start_at', '开始时间');
-            $grid->column('end_at', '结束时间');
+            $grid->column('end_at', '过期时间')->display(function ($value) {
+                return $value ?: '永不过期';
+            });
             $grid->column('created_at', '创建时间');
 
             $grid->model()->orderByDesc('id')->paginate(20);
@@ -76,8 +77,7 @@ class RedeemVoucherController extends BaseController
                 ->rules('nullable|max:32');
             $form->text('title', '名称')->required();
             $form->radio('status', '状态')->options(RedeemVoucherModel::$statusMap)->default(RedeemVoucherModel::STATUS_UNUSED)->required();
-            $form->datetime('start_at', '开始时间')->required();
-            $form->datetime('end_at', '结束时间')->required();
+            $form->datetime('end_at', '过期时间')->help('留空表示永不过期');
             $form->textarea('remark', '备注');
 
             $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) {
@@ -105,25 +105,25 @@ class RedeemVoucherController extends BaseController
                     }
                 }
 
-                if (!$form->code) {
-                    $form->code = $this->generateUniqueCode();
-                } else {
-                    $form->code = $this->normalizeCode($form->code);
+                $code = $this->normalizeCode((string)$form->input('code'));
+                if (!$code) {
+                    $code = $this->generateUniqueCode();
                 }
+                $form->input('code', $code);
 
                 $exists = RedeemVoucherModel::query()
-                    ->where('code', $form->code)
+                    ->where('code', $code)
                     ->when($form->isEditing(), fn($q) => $q->where('id', '<>', $form->getKey()))
                     ->exists();
                 if ($exists) {
                     return $form->response()->error('兑换码已存在');
                 }
 
-                if ($form->start_at >= $form->end_at) {
-                    return $form->response()->error('开始时间必须早于结束时间');
-                }
+                $endAt = $form->input('end_at') ?: null;
+                $form->input('start_at', null);
+                $form->input('end_at', $endAt);
 
-                $items = collect($form->items ?? [])
+                $items = collect($form->input('items') ?? [])
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
@@ -187,8 +187,7 @@ class RedeemVoucherController extends BaseController
         return Form::make(new RedeemVoucherModel(), function (Form $form) {
             $form->text('title', '名称')->required();
             $form->number('create_count', '生成数量')->default(1)->min(1)->max(10000)->required();
-            $form->datetime('start_at', '开始时间')->required();
-            $form->datetime('end_at', '结束时间')->required();
+            $form->datetime('end_at', '过期时间')->help('留空表示永不过期');
             $form->radio('status', '状态')->options([
                 RedeemVoucherModel::STATUS_UNUSED => '未领取',
                 RedeemVoucherModel::STATUS_DISABLED => '禁用',
@@ -210,11 +209,11 @@ class RedeemVoucherController extends BaseController
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
-                if ($form->start_at >= $form->end_at) {
-                    return $form->response()->error('开始时间必须早于结束时间');
-                }
+                $endAt = $form->input('end_at') ?: null;
+                $form->input('start_at', null);
+                $form->input('end_at', $endAt);
 
-                $items = collect($form->items ?? [])
+                $items = collect($form->input('items') ?? [])
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
@@ -239,18 +238,18 @@ class RedeemVoucherController extends BaseController
                 })->toArray();
 
                 $batchNo = 'RV' . strtoupper(bin2hex(random_bytes(8)));
-                DB::transaction(function () use ($form, $count, $cleaned, $batchNo) {
+                DB::transaction(function () use ($form, $count, $cleaned, $batchNo, $endAt) {
                     for ($i = 0; $i < $count; $i++) {
                         $voucher = RedeemVoucherModel::create([
                             'batch_no' => $batchNo,
                             'code' => $this->generateUniqueCode(),
-                            'title' => $form->title,
-                            'status' => (int)$form->status,
+                            'title' => $form->input('title'),
+                            'status' => (int)$form->input('status'),
                             'user_id' => 0,
                             'claimed_at' => null,
-                            'start_at' => $form->start_at,
-                            'end_at' => $form->end_at,
-                            'remark' => $form->remark,
+                            'start_at' => null,
+                            'end_at' => $endAt,
+                            'remark' => $form->input('remark'),
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -298,13 +297,12 @@ class RedeemVoucherController extends BaseController
                 $items,
                 $voucher->user_id,
                 $voucher->claimed_at,
-                $voucher->start_at,
-                $voucher->end_at,
+                $voucher->end_at ?: '永不过期',
                 $voucher->remark,
             ];
         })->toArray();
 
-        return Excel::export($rows)->headings(['ID', '批量编号', '兑换码', '名称', '状态', '奖励', '领取用户ID', '领取时间', '开始时间', '结束时间', '备注'])->download('兑换券_' . date('YmdHis') . '.xlsx');
+        return Excel::export($rows)->headings(['ID', '批量编号', '兑换码', '名称', '状态', '奖励', '领取用户ID', '领取时间', '过期时间', '备注'])->download('兑换券_' . date('YmdHis') . '.xlsx');
     }
 
     public function options(Request $request)
