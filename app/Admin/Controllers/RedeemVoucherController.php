@@ -96,6 +96,8 @@ class RedeemVoucherController extends BaseController
             $form->hidden('claimed_at');
             $form->hidden('created_at');
             $form->hidden('updated_at');
+            // 奖励明细由 saved 回调手动保存，避免 Dcat 将 hasMany 的 Fluent 对象写入主表。
+            $form->ignore(['items']);
 
             $form->saving(function (Form $form) {
                 if ($form->isEditing()) {
@@ -123,7 +125,7 @@ class RedeemVoucherController extends BaseController
                 $form->input('start_at', null);
                 $form->input('end_at', $endAt);
 
-                $items = collect($form->input('items') ?? [])
+                $items = collect(request()->input('items', []))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
@@ -149,8 +151,8 @@ class RedeemVoucherController extends BaseController
                 });
 
                 session()->flash('redeem_voucher_items_cleaned', $cleaned->toArray());
-                $form->created_at = $form->isCreating() ? now() : ($form->created_at ?: now());
-                $form->updated_at = now();
+                $form->input('created_at', $form->isCreating() ? now() : ($this->scalarValue($form->input('created_at')) ?: now()));
+                $form->input('updated_at', now());
             });
 
             $form->saved(function (Form $form, $result) {
@@ -204,9 +206,11 @@ class RedeemVoucherController extends BaseController
                     ->required();
                 $form->number('reward_number', '数量')->default(1)->min(1)->required();
             })->useTable();
+            // 批量创建由下面事务手动入库，不让 Dcat 自动保存临时字段。
+            $form->ignore(['items', 'create_count']);
 
             $form->saving(function (Form $form) {
-                $count = (int)$this->scalarValue($form->input('create_count'));
+                $count = (int)$this->scalarValue(request()->input('create_count'));
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
@@ -214,7 +218,7 @@ class RedeemVoucherController extends BaseController
                 $form->input('start_at', null);
                 $form->input('end_at', $endAt);
 
-                $items = collect($form->input('items') ?? [])
+                $items = collect(request()->input('items', []))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
