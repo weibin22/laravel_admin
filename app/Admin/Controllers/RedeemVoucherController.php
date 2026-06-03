@@ -234,8 +234,9 @@ class RedeemVoucherController extends BaseController
 
             });
 
-            $form->saved(function (Form $form, $id) {
-                $voucher = RedeemVoucherModel::find($id);
+            $form->saved(function (Form $form, $result) {
+                $voucherId = is_numeric($result) ? (int)$result : (int)$form->getKey();
+                $voucher = RedeemVoucherModel::find($voucherId);
                 if (!$voucher) {
                     return;
                 }
