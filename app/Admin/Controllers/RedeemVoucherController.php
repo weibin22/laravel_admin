@@ -176,11 +176,75 @@ class RedeemVoucherController extends BaseController
         return $content->title($this->title)->description('批量创建')->body($this->batchForm());
     }
 
+    public function batchStore(Request $request)
+    {
+        $count = (int)RedeemVoucherController::scalarValue($request->input('create_count'));
+        if ($count < 1 || $count > 10000) {
+            return RedeemVoucherController::batchJson(false, '生成数量必须在 1~10000 之间');
+        }
+
+        try {
+            $items = RedeemVoucherController::cleanRewardItems($request->input('items', []));
+        } catch (\Throwable $e) {
+            return RedeemVoucherController::batchJson(false, $e->getMessage() ?: '奖励不存在或类型错误');
+        }
+        if (empty($items)) {
+            return RedeemVoucherController::batchJson(false, '请至少配置一个奖励');
+        }
+
+        $batchNo = 'RV' . strtoupper(bin2hex(random_bytes(8)));
+        $endAt = RedeemVoucherController::scalarValue($request->input('end_at')) ?: null;
+        $title = RedeemVoucherController::scalarValue($request->input('title'));
+        $status = (int)RedeemVoucherController::scalarValue($request->input('status', RedeemVoucherModel::STATUS_UNUSED));
+        $remark = RedeemVoucherController::scalarValue($request->input('remark'));
+
+        DB::transaction(function () use ($count, $items, $batchNo, $endAt, $title, $status, $remark) {
+            for ($i = 0; $i < $count; $i++) {
+                $voucher = RedeemVoucherModel::create([
+                    'batch_no' => $batchNo,
+                    'code' => RedeemVoucherController::generateUniqueCode(),
+                    'title' => $title,
+                    'status' => $status,
+                    'user_id' => 0,
+                    'claimed_at' => null,
+                    'start_at' => null,
+                    'end_at' => $endAt,
+                    'remark' => $remark,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                RedeemVoucherController::createRewardItems($voucher->id, $items);
+            }
+        });
+
+        return RedeemVoucherController::batchJson(true, '批量创建成功，生成数量：' . $count . '，批量编号：' . $batchNo, 'redeem_voucher_lst?batch_no=' . $batchNo);
+    }
+
+    private static function batchJson(bool $status, string $message, ?string $redirect = null)
+    {
+        $data = [
+            'type' => $status ? 'success' : 'error',
+            'message' => $message,
+        ];
+        if ($redirect) {
+            $data['then'] = [
+                'action' => 'redirect',
+                'value' => admin_url($redirect),
+            ];
+        }
+
+        return response()->json([
+            'status' => $status,
+            'data' => $data,
+        ]);
+    }
+
     protected function batchForm()
     {
         $self = $this;
 
         return Form::make(new RedeemVoucherModel(), function (Form $form) use ($self) {
+            $form->action('redeem_voucher_lst/batch-store');
             $form->text('title', '名称')->required();
             $form->number('create_count', '生成数量')->default(1)->min(1)->max(10000)->required();
             $form->datetime('end_at', '过期时间')->help('留空表示永不过期');
@@ -208,60 +272,7 @@ class RedeemVoucherController extends BaseController
                     ->required();
                 $form->number('reward_number', '数量')->default(1)->min(1)->required();
             })->useTable();
-            // 批量创建由下面事务手动入库，不让 Dcat 自动保存临时字段。
             $form->ignore(['items', 'create_count']);
-
-            $form->submitted(function (Form $form) {
-                $form->input([
-                    '_batch_create_count' => RedeemVoucherController::scalarValue($form->input('create_count')),
-                    '_batch_items' => $form->input('items') ?: [],
-                    'batch_no' => RedeemVoucherController::scalarValue($form->input('batch_no')) ?: ('RV' . strtoupper(bin2hex(random_bytes(8)))),
-                    'code' => RedeemVoucherController::generateUniqueCode(),
-                    'user_id' => 0,
-                    'claimed_at' => null,
-                    'start_at' => null,
-                ]);
-            });
-
-            $form->saving(function (Form $form) {
-                $inputs = $form->input();
-                $count = (int)RedeemVoucherController::scalarValue($inputs['_batch_create_count'] ?? 0);
-                if ($count < 1 || $count > 10000) {
-                    return $form->response()->error('生成数量必须在 1~10000 之间');
-                }
-
-                $items = RedeemVoucherController::cleanRewardItems($inputs['_batch_items'] ?? []);
-                if (empty($items)) {
-                    return $form->response()->error('请至少配置一个奖励');
-                }
-
-                $batchNo = RedeemVoucherController::scalarValue($inputs['batch_no'] ?? '') ?: ('RV' . strtoupper(bin2hex(random_bytes(8))));
-                $endAt = RedeemVoucherController::scalarValue($inputs['end_at'] ?? '') ?: null;
-                $title = RedeemVoucherController::scalarValue($inputs['title'] ?? '');
-                $status = (int)RedeemVoucherController::scalarValue($inputs['status'] ?? RedeemVoucherModel::STATUS_UNUSED);
-                $remark = RedeemVoucherController::scalarValue($inputs['remark'] ?? '');
-
-                DB::transaction(function () use ($count, $items, $batchNo, $endAt, $title, $status, $remark) {
-                    for ($i = 0; $i < $count; $i++) {
-                        $voucher = RedeemVoucherModel::create([
-                            'batch_no' => $batchNo,
-                            'code' => RedeemVoucherController::generateUniqueCode(),
-                            'title' => $title,
-                            'status' => $status,
-                            'user_id' => 0,
-                            'claimed_at' => null,
-                            'start_at' => null,
-                            'end_at' => $endAt,
-                            'remark' => $remark,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                        RedeemVoucherController::createRewardItems($voucher->id, $items);
-                    }
-                });
-
-                return $form->response()->success('批量创建成功，生成数量：' . $count . '，批量编号：' . $batchNo)->redirect('redeem_voucher_lst?batch_no=' . $batchNo);
-            });
 
             $self->appendRewardSelectScript($form);
             (new PublicController())->public_form($form);

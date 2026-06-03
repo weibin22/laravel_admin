@@ -51,7 +51,7 @@ Route::group([
     $router->get('redeem_voucher_lst/options', 'RedeemVoucherController@options');
     $router->get('redeem_voucher_lst/export', 'RedeemVoucherController@export');
     $router->get('redeem_voucher_lst/batch-create', 'RedeemVoucherController@batchCreate');
-    $router->post('redeem_voucher_lst/batch-create', 'RedeemVoucherController@batchCreate');
+    $router->post('redeem_voucher_lst/batch-store', 'RedeemVoucherController@batchStore');
     $router->resource('redeem_voucher_lst', RedeemVoucherController::class);
 
     //空投列表
