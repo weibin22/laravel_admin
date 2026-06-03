@@ -108,7 +108,7 @@ class RedeemVoucherController extends BaseController
                     }
                 }
 
-                $code = $this->normalizeCode($this->scalarValue($form->input('code')));
+                $code = $this->normalizeCode($this->scalarValue(request()->input('code')));
                 if (!$code) {
                     $code = $this->generateUniqueCode();
                 }
@@ -150,13 +150,13 @@ class RedeemVoucherController extends BaseController
                 $data = [
                     'batch_no' => $voucher->batch_no ?? '',
                     'code' => $code,
-                    'title' => $this->scalarValue($form->input('title')),
-                    'status' => (int)$this->scalarValue($form->input('status')),
+                    'title' => $this->scalarValue(request()->input('title')),
+                    'status' => (int)$this->scalarValue(request()->input('status')),
                     'user_id' => $voucher->user_id ?? 0,
                     'claimed_at' => $voucher->claimed_at ?? null,
                     'start_at' => null,
-                    'end_at' => $this->scalarValue($form->input('end_at')) ?: null,
-                    'remark' => $this->scalarValue($form->input('remark')),
+                    'end_at' => $this->scalarValue(request()->input('end_at')) ?: null,
+                    'remark' => $this->scalarValue(request()->input('remark')),
                     'updated_at' => now(),
                 ];
 
@@ -221,9 +221,7 @@ class RedeemVoucherController extends BaseController
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
-                $endAt = $this->scalarValue($form->input('end_at')) ?: null;
-                $form->input('start_at', null);
-                $form->input('end_at', $endAt);
+                $endAt = $this->scalarValue(request()->input('end_at')) ?: null;
 
                 $items = collect(request()->input('items', []))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
@@ -256,13 +254,13 @@ class RedeemVoucherController extends BaseController
                         $voucher = RedeemVoucherModel::create([
                             'batch_no' => $batchNo,
                             'code' => $this->generateUniqueCode(),
-                            'title' => $this->scalarValue($form->input('title')),
-                            'status' => (int)$this->scalarValue($form->input('status')),
+                            'title' => $this->scalarValue(request()->input('title')),
+                            'status' => (int)$this->scalarValue(request()->input('status')),
                             'user_id' => 0,
                             'claimed_at' => null,
                             'start_at' => null,
                             'end_at' => $endAt,
-                            'remark' => $this->scalarValue($form->input('remark')),
+                            'remark' => $this->scalarValue(request()->input('remark')),
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
