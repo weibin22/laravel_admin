@@ -106,7 +106,7 @@ class RedeemVoucherController extends BaseController
             })->useTable();
 
             $form->hidden('batch_no')->default('')->saving(fn($value) => RedeemVoucherController::scalarValue($value));
-            $form->hidden('user_id')->default(0)->saving(fn($value) => (int)RedeemVoucherController::scalarValue($value));
+            $form->hidden('user_id')->default('')->saving(fn($value) => RedeemVoucherController::scalarValue($value));
             $form->hidden('claimed_at');
             $form->hidden('start_at')->saving(fn() => null);
 
@@ -205,7 +205,7 @@ class RedeemVoucherController extends BaseController
                     'code' => RedeemVoucherController::generateUniqueCode(),
                     'title' => $title,
                     'status' => $status,
-                    'user_id' => 0,
+                    'user_id' => '',
                     'claimed_at' => null,
                     'start_at' => null,
                     'end_at' => $endAt,
@@ -258,7 +258,7 @@ class RedeemVoucherController extends BaseController
                 $code = RedeemVoucherController::normalizeCode(RedeemVoucherController::scalarValue($value));
                 return ($code && !RedeemVoucherModel::query()->where('code', $code)->exists()) ? $code : RedeemVoucherController::generateUniqueCode();
             });
-            $form->hidden('user_id')->default(0)->saving(fn($value) => (int)RedeemVoucherController::scalarValue($value));
+            $form->hidden('user_id')->default('')->saving(fn($value) => RedeemVoucherController::scalarValue($value));
             $form->hidden('claimed_at')->saving(fn() => null);
             $form->hidden('start_at')->saving(fn() => null);
             // 页面仍使用 hasMany 渲染明细；提交保存时忽略 items，避免 Dcat 将 Fluent 明细对象写入 SQL。

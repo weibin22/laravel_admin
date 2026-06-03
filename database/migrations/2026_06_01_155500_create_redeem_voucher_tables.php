@@ -15,7 +15,7 @@ class CreateRedeemVoucherTables extends Migration
                 $table->string('code', 32)->unique()->comment('兑换码');
                 $table->string('title', 128)->default('')->comment('名称');
                 $table->tinyInteger('status')->default(1)->comment('0禁用 1未领取 2已领取 3作废');
-                $table->bigInteger('user_id')->default(0)->comment('领取用户ID');
+                $table->char('user_id', 32)->default('')->comment('领取用户ID');
                 $table->timestamp('claimed_at')->nullable()->comment('领取时间');
                 $table->timestamp('start_at')->nullable()->comment('开始时间');
                 $table->timestamp('end_at')->nullable()->comment('结束时间');
