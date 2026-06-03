@@ -70,45 +70,47 @@ class RedeemVoucherController extends BaseController
 
     protected function form()
     {
-        return Form::make(RedeemVoucherModel::with('items'), function (Form $form) {
+        $self = $this;
+
+        return Form::make(RedeemVoucherModel::with('items'), function (Form $form) use ($self) {
             $form->display('id', 'ID');
             $form->text('code', '兑换码')
                 ->help('留空自动生成随机兑换码；保存后不建议修改')
-                ->saving(function ($value) {
-                    return $this->normalizeCode($this->scalarValue($value)) ?: $this->generateUniqueCode();
+                ->saving(function ($value) use ($self) {
+                    return $self->normalizeCode($self->scalarValue($value)) ?: $self->generateUniqueCode();
                 })
                 ->rules('nullable|max:32');
-            $form->text('title', '名称')->saving(fn($value) => $this->scalarValue($value))->required();
-            $form->radio('status', '状态')->options(RedeemVoucherModel::$statusMap)->default(RedeemVoucherModel::STATUS_UNUSED)->saving(fn($value) => (int)$this->scalarValue($value))->required();
+            $form->text('title', '名称')->saving(fn($value) => $self->scalarValue($value))->required();
+            $form->radio('status', '状态')->options(RedeemVoucherModel::$statusMap)->default(RedeemVoucherModel::STATUS_UNUSED)->saving(fn($value) => (int)$self->scalarValue($value))->required();
             $form->datetime('end_at', '过期时间')
                 ->help('留空表示永不过期')
-                ->saving(fn($value) => $this->scalarValue($value) ?: null);
-            $form->textarea('remark', '备注')->saving(fn($value) => $this->scalarValue($value));
+                ->saving(fn($value) => $self->scalarValue($value) ?: null);
+            $form->textarea('remark', '备注')->saving(fn($value) => $self->scalarValue($value));
 
             // 官方 hasMany 用法：主模型 with('items')，子模型配置 fillable，由 Dcat 保存关联。
-            $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) {
+            $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) use ($self) {
                 $form->select('reward_type', '奖励类型')
                     ->options(RedeemVoucherItemModel::$rewardTypeMap)
                     ->attribute('data-voucher-type-select', '1')
-                    ->saving(fn($value) => (int)$this->scalarValue($value))
+                    ->saving(fn($value) => (int)$self->scalarValue($value))
                     ->required();
                 $form->select('reward_id', '具体奖励')
                     ->attribute('data-voucher-target-select', '1')
-                    ->saving(fn($value) => (int)$this->scalarValue($value))
+                    ->saving(fn($value) => (int)$self->scalarValue($value))
                     ->required();
                 $form->number('reward_number', '数量')
                     ->default(1)
                     ->min(1)
-                    ->saving(fn($value) => max(1, (int)$this->scalarValue($value)))
+                    ->saving(fn($value) => max(1, (int)$self->scalarValue($value)))
                     ->required();
             })->useTable();
 
-            $form->hidden('batch_no')->default('')->saving(fn($value) => $this->scalarValue($value));
-            $form->hidden('user_id')->default(0)->saving(fn($value) => (int)$this->scalarValue($value));
+            $form->hidden('batch_no')->default('')->saving(fn($value) => $self->scalarValue($value));
+            $form->hidden('user_id')->default(0)->saving(fn($value) => (int)$self->scalarValue($value));
             $form->hidden('claimed_at');
             $form->hidden('start_at')->saving(fn() => null);
 
-            $form->saving(function (Form $form) {
+            $form->saving(function (Form $form) use ($self) {
                 if ($form->isEditing()) {
                     $voucher = RedeemVoucherModel::find($form->getKey());
                     if ($voucher && (int)$voucher->status === RedeemVoucherModel::STATUS_CLAIMED) {
@@ -116,7 +118,7 @@ class RedeemVoucherController extends BaseController
                     }
                 }
 
-                $code = $this->normalizeCode($this->scalarValue(request()->input('code')));
+                $code = $self->normalizeCode($self->scalarValue(request()->input('code')));
                 if ($code) {
                     $exists = RedeemVoucherModel::query()
                         ->where('code', $code)
@@ -128,7 +130,7 @@ class RedeemVoucherController extends BaseController
                 }
 
                 $items = collect(request()->input('items', []))
-                    ->map(fn($item) => $this->arrayValue($item))
+                    ->map(fn($item) => $self->arrayValue($item))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
@@ -136,9 +138,9 @@ class RedeemVoucherController extends BaseController
                 }
 
                 foreach ($items as $item) {
-                    $type = (int)$this->scalarValue($item['reward_type'] ?? 0);
-                    $rewardId = (int)$this->scalarValue($item['reward_id'] ?? 0);
-                    if (!$this->rewardInfo($type, $rewardId)) {
+                    $type = (int)$self->scalarValue($item['reward_type'] ?? 0);
+                    $rewardId = (int)$self->scalarValue($item['reward_id'] ?? 0);
+                    if (!$self->rewardInfo($type, $rewardId)) {
                         return $form->response()->error('奖励不存在或类型错误');
                     }
                 }
@@ -146,14 +148,14 @@ class RedeemVoucherController extends BaseController
 
 
 
-            $form->saved(function (Form $form) {
+            $form->saved(function (Form $form) use ($self) {
                 $voucher = RedeemVoucherModel::with('items')->find($form->getKey());
                 if (!$voucher) {
                     return;
                 }
 
                 foreach ($voucher->items as $item) {
-                    $info = $this->rewardInfo((int)$item->reward_type, (int)$item->reward_id);
+                    $info = $self->rewardInfo((int)$item->reward_type, (int)$item->reward_id);
                     if (!$info) {
                         continue;
                     }
@@ -164,7 +166,7 @@ class RedeemVoucherController extends BaseController
                 }
             });
 
-            $this->appendRewardSelectScript($form);
+            $self->appendRewardSelectScript($form);
             (new PublicController())->public_form($form);
         });
     }
@@ -176,7 +178,9 @@ class RedeemVoucherController extends BaseController
 
     protected function batchForm()
     {
-        return Form::make(new RedeemVoucherModel(), function (Form $form) {
+        $self = $this;
+
+        return Form::make(new RedeemVoucherModel(), function (Form $form) use ($self) {
             $form->text('title', '名称')->required();
             $form->number('create_count', '生成数量')->default(1)->min(1)->max(10000)->required();
             $form->datetime('end_at', '过期时间')->help('留空表示永不过期');
@@ -184,9 +188,9 @@ class RedeemVoucherController extends BaseController
                 RedeemVoucherModel::STATUS_UNUSED => '未领取',
                 RedeemVoucherModel::STATUS_DISABLED => '禁用',
             ])->default(RedeemVoucherModel::STATUS_UNUSED)->required();
-            $form->textarea('remark', '备注')->saving(fn($value) => $this->scalarValue($value));
+            $form->textarea('remark', '备注')->saving(fn($value) => $self->scalarValue($value));
             // 页面仍使用 hasMany 渲染明细；提交保存时忽略 items，避免 Dcat 将 Fluent 明细对象写入 SQL。
-            $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) {
+            $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) use ($self) {
                 $form->select('reward_type', '奖励类型')
                     ->options(RedeemVoucherItemModel::$rewardTypeMap)
                     ->attribute('data-voucher-type-select', '1')
@@ -199,12 +203,12 @@ class RedeemVoucherController extends BaseController
             // 批量创建由下面事务手动入库，不让 Dcat 自动保存临时字段。
             $form->ignore(['items', 'create_count']);
 
-            $form->saving(function (Form $form) {
-                $count = (int)$this->scalarValue(request()->input('create_count'));
+            $form->saving(function (Form $form) use ($self) {
+                $count = (int)$self->scalarValue(request()->input('create_count'));
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
-                $endAt = $this->scalarValue(request()->input('end_at')) ?: null;
+                $endAt = $self->scalarValue(request()->input('end_at')) ?: null;
 
                 $items = collect(request()->input('items', []))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
@@ -213,12 +217,12 @@ class RedeemVoucherController extends BaseController
                     return $form->response()->error('请至少配置一个奖励');
                 }
 
-                $cleaned = $items->map(function ($item) use ($form) {
-                    $item = $this->arrayValue($item);
-                    $type = (int)$this->scalarValue($item['reward_type'] ?? 0);
-                    $rewardId = (int)$this->scalarValue($item['reward_id'] ?? 0);
-                    $number = max(1, (int)$this->scalarValue($item['reward_number'] ?? 1));
-                    $info = $this->rewardInfo($type, $rewardId);
+                $cleaned = $items->map(function ($item) use ($form, $self) {
+                    $item = $self->arrayValue($item);
+                    $type = (int)$self->scalarValue($item['reward_type'] ?? 0);
+                    $rewardId = (int)$self->scalarValue($item['reward_id'] ?? 0);
+                    $number = max(1, (int)$self->scalarValue($item['reward_number'] ?? 1));
+                    $info = $self->rewardInfo($type, $rewardId);
                     if (!$info) {
                         return $form->response()->error('奖励不存在或类型错误');
                     }
@@ -232,18 +236,18 @@ class RedeemVoucherController extends BaseController
                 })->toArray();
 
                 $batchNo = 'RV' . strtoupper(bin2hex(random_bytes(8)));
-                DB::transaction(function () use ($form, $count, $cleaned, $batchNo, $endAt) {
+                DB::transaction(function () use ($form, $count, $cleaned, $batchNo, $endAt, $self) {
                     for ($i = 0; $i < $count; $i++) {
                         $voucher = RedeemVoucherModel::create([
                             'batch_no' => $batchNo,
-                            'code' => $this->generateUniqueCode(),
-                            'title' => $this->scalarValue(request()->input('title')),
-                            'status' => (int)$this->scalarValue(request()->input('status')),
+                            'code' => $self->generateUniqueCode(),
+                            'title' => $self->scalarValue(request()->input('title')),
+                            'status' => (int)$self->scalarValue(request()->input('status')),
                             'user_id' => 0,
                             'claimed_at' => null,
                             'start_at' => null,
                             'end_at' => $endAt,
-                            'remark' => $this->scalarValue(request()->input('remark')),
+                            'remark' => $self->scalarValue(request()->input('remark')),
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -259,7 +263,7 @@ class RedeemVoucherController extends BaseController
                 return $form->response()->success('批量创建成功，批量编号：' . $batchNo)->redirect('redeem_voucher_lst?batch_no=' . $batchNo);
             });
 
-            $this->appendRewardSelectScript($form);
+            $self->appendRewardSelectScript($form);
             (new PublicController())->public_form($form);
         });
     }
@@ -313,7 +317,7 @@ class RedeemVoucherController extends BaseController
     }
 
 
-    private function scalarValue($value): string
+    protected function scalarValue($value): string
     {
         if ($value instanceof \Illuminate\Support\Fluent) {
             $value = $value->getAttributes();
@@ -336,7 +340,7 @@ class RedeemVoucherController extends BaseController
         return trim((string)$value);
     }
 
-    private function arrayValue($value): array
+    protected function arrayValue($value): array
     {
         if ($value instanceof \Illuminate\Support\Fluent) {
             return $value->getAttributes();
@@ -345,7 +349,7 @@ class RedeemVoucherController extends BaseController
         return is_array($value) ? $value : [];
     }
 
-    private function rewardInfo(int $type, int $id): ?array
+    protected function rewardInfo(int $type, int $id): ?array
     {
         if ($type === RedeemVoucherItemModel::TYPE_POINTS) {
             return ['name' => '积分', 'image' => ''];
@@ -364,7 +368,7 @@ class RedeemVoucherController extends BaseController
         return ['name' => $model->name, 'image' => $model->image ?? ''];
     }
 
-    private function generateUniqueCode(): string
+    protected function generateUniqueCode(): string
     {
         for ($i = 0; $i < 20; $i++) {
             $code = 'GM' . $this->randomString(14);
@@ -375,7 +379,7 @@ class RedeemVoucherController extends BaseController
         throw new \RuntimeException('生成兑换码失败，请重试');
     }
 
-    private function randomString(int $length): string
+    protected function randomString(int $length): string
     {
         $chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
         $code = '';
@@ -386,12 +390,12 @@ class RedeemVoucherController extends BaseController
         return $code;
     }
 
-    private function normalizeCode(string $code): string
+    protected function normalizeCode(string $code): string
     {
         return strtoupper(str_replace([' ', '-'], '', trim($code)));
     }
 
-    private function appendRewardSelectScript(Form $form): void
+    protected function appendRewardSelectScript(Form $form): void
     {
         $form->html(<<<'HTML'
 <script>
