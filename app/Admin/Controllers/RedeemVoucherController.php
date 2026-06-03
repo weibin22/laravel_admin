@@ -189,6 +189,14 @@ class RedeemVoucherController extends BaseController
                 RedeemVoucherModel::STATUS_DISABLED => '禁用',
             ])->default(RedeemVoucherModel::STATUS_UNUSED)->required();
             $form->textarea('remark', '备注')->saving(fn($value) => RedeemVoucherController::scalarValue($value));
+            $form->hidden('batch_no')->default('RV' . strtoupper(bin2hex(random_bytes(8))))->saving(fn($value) => RedeemVoucherController::scalarValue($value) ?: ('RV' . strtoupper(bin2hex(random_bytes(8)))));
+            $form->hidden('code')->default(RedeemVoucherController::generateUniqueCode())->saving(function ($value) {
+                $code = RedeemVoucherController::normalizeCode(RedeemVoucherController::scalarValue($value));
+                return ($code && !RedeemVoucherModel::query()->where('code', $code)->exists()) ? $code : RedeemVoucherController::generateUniqueCode();
+            });
+            $form->hidden('user_id')->default(0)->saving(fn($value) => (int)RedeemVoucherController::scalarValue($value));
+            $form->hidden('claimed_at')->saving(fn() => null);
+            $form->hidden('start_at')->saving(fn() => null);
             // 页面仍使用 hasMany 渲染明细；提交保存时忽略 items，避免 Dcat 将 Fluent 明细对象写入 SQL。
             $form->hasMany('items', '奖励明细', function (Form\NestedForm $form) {
                 $form->select('reward_type', '奖励类型')
@@ -203,64 +211,55 @@ class RedeemVoucherController extends BaseController
             // 批量创建由下面事务手动入库，不让 Dcat 自动保存临时字段。
             $form->ignore(['items', 'create_count']);
 
+            $form->submitted(function (Form $form) {
+                $form->input([
+                    'batch_no' => RedeemVoucherController::scalarValue($form->input('batch_no')) ?: ('RV' . strtoupper(bin2hex(random_bytes(8)))),
+                    'code' => RedeemVoucherController::generateUniqueCode(),
+                    'user_id' => 0,
+                    'claimed_at' => null,
+                    'start_at' => null,
+                ]);
+            });
+
             $form->saving(function (Form $form) {
                 $count = (int)RedeemVoucherController::scalarValue(request()->input('create_count'));
                 if ($count < 1 || $count > 10000) {
                     return $form->response()->error('生成数量必须在 1~10000 之间');
                 }
-                $endAt = RedeemVoucherController::scalarValue(request()->input('end_at')) ?: null;
 
-                $items = collect(request()->input('items', []))
-                    ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
-                    ->values();
-                if ($items->isEmpty()) {
+                $items = RedeemVoucherController::cleanRewardItems(request()->input('items', []));
+                if (empty($items)) {
                     return $form->response()->error('请至少配置一个奖励');
                 }
 
-                $cleaned = $items->map(function ($item) use ($form) {
-                    $item = RedeemVoucherController::arrayValue($item);
-                    $type = (int)RedeemVoucherController::scalarValue($item['reward_type'] ?? 0);
-                    $rewardId = (int)RedeemVoucherController::scalarValue($item['reward_id'] ?? 0);
-                    $number = max(1, (int)RedeemVoucherController::scalarValue($item['reward_number'] ?? 1));
-                    $info = RedeemVoucherController::rewardInfo($type, $rewardId);
-                    if (!$info) {
-                        return $form->response()->error('奖励不存在或类型错误');
-                    }
-                    return [
-                        'reward_type' => $type,
-                        'reward_id' => $rewardId,
-                        'reward_name' => $info['name'],
-                        'reward_image' => $info['image'],
-                        'reward_number' => $number,
-                    ];
-                })->toArray();
+            });
 
-                $batchNo = 'RV' . strtoupper(bin2hex(random_bytes(8)));
-                DB::transaction(function () use ($form, $count, $cleaned, $batchNo, $endAt) {
-                    for ($i = 0; $i < $count; $i++) {
-                        $voucher = RedeemVoucherModel::create([
-                            'batch_no' => $batchNo,
-                            'code' => RedeemVoucherController::generateUniqueCode(),
-                            'title' => RedeemVoucherController::scalarValue(request()->input('title')),
-                            'status' => (int)RedeemVoucherController::scalarValue(request()->input('status')),
-                            'user_id' => 0,
-                            'claimed_at' => null,
-                            'start_at' => null,
-                            'end_at' => $endAt,
-                            'remark' => RedeemVoucherController::scalarValue(request()->input('remark')),
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-                        foreach ($cleaned as $item) {
-                            $item['voucher_id'] = $voucher->id;
-                            $item['created_at'] = now();
-                            $item['updated_at'] = now();
-                            RedeemVoucherItemModel::create($item);
-                        }
+            $form->saved(function (Form $form, $id) {
+                $voucher = RedeemVoucherModel::find($id);
+                if (!$voucher) {
+                    return;
+                }
+
+                $count = (int)RedeemVoucherController::scalarValue(request()->input('create_count'));
+                $items = RedeemVoucherController::cleanRewardItems(request()->input('items', []));
+
+                DB::transaction(function () use ($voucher, $count, $items) {
+                    RedeemVoucherItemModel::where('voucher_id', $voucher->id)->delete();
+                    RedeemVoucherController::createRewardItems($voucher->id, $items);
+
+                    for ($i = 1; $i < $count; $i++) {
+                        $copy = $voucher->replicate();
+                        $copy->code = RedeemVoucherController::generateUniqueCode();
+                        $copy->user_id = 0;
+                        $copy->claimed_at = null;
+                        $copy->created_at = now();
+                        $copy->updated_at = now();
+                        $copy->save();
+                        RedeemVoucherController::createRewardItems($copy->id, $items);
                     }
                 });
 
-                return $form->response()->success('批量创建成功，批量编号：' . $batchNo)->redirect('redeem_voucher_lst?batch_no=' . $batchNo);
+                return $form->response()->success('批量创建成功，批量编号：' . $voucher->batch_no)->redirect('redeem_voucher_lst?batch_no=' . $voucher->batch_no);
             });
 
             $self->appendRewardSelectScript($form);
@@ -316,6 +315,41 @@ class RedeemVoucherController extends BaseController
         return response()->json($data);
     }
 
+
+    public static function cleanRewardItems($items): array
+    {
+        return collect($items)
+            ->map(fn($item) => RedeemVoucherController::arrayValue($item))
+            ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
+            ->map(function ($item) {
+                $type = (int)RedeemVoucherController::scalarValue($item['reward_type'] ?? 0);
+                $rewardId = (int)RedeemVoucherController::scalarValue($item['reward_id'] ?? 0);
+                $number = max(1, (int)RedeemVoucherController::scalarValue($item['reward_number'] ?? 1));
+                $info = RedeemVoucherController::rewardInfo($type, $rewardId);
+                if (!$info) {
+                    throw new \InvalidArgumentException('奖励不存在或类型错误');
+                }
+                return [
+                    'reward_type' => $type,
+                    'reward_id' => $rewardId,
+                    'reward_name' => $info['name'],
+                    'reward_image' => $info['image'],
+                    'reward_number' => $number,
+                ];
+            })
+            ->values()
+            ->toArray();
+    }
+
+    public static function createRewardItems(int $voucherId, array $items): void
+    {
+        foreach ($items as $item) {
+            $item['voucher_id'] = $voucherId;
+            $item['created_at'] = now();
+            $item['updated_at'] = now();
+            RedeemVoucherItemModel::create($item);
+        }
+    }
 
     public static function scalarValue($value): string
     {
