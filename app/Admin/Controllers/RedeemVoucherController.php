@@ -100,6 +100,7 @@ class RedeemVoucherController extends BaseController
             $form->ignore(['items']);
 
             $form->saving(function (Form $form) {
+                $voucher = null;
                 if ($form->isEditing()) {
                     $voucher = RedeemVoucherModel::find($form->getKey());
                     if ($voucher && (int)$voucher->status === RedeemVoucherModel::STATUS_CLAIMED) {
@@ -111,7 +112,6 @@ class RedeemVoucherController extends BaseController
                 if (!$code) {
                     $code = $this->generateUniqueCode();
                 }
-                $form->input('code', $code);
 
                 $exists = RedeemVoucherModel::query()
                     ->where('code', $code)
@@ -121,19 +121,16 @@ class RedeemVoucherController extends BaseController
                     return $form->response()->error('兑换码已存在');
                 }
 
-                $endAt = $this->scalarValue($form->input('end_at')) ?: null;
-                $form->input('start_at', null);
-                $form->input('end_at', $endAt);
-
                 $items = collect(request()->input('items', []))
+                    ->map(fn($item) => $this->arrayValue($item))
                     ->filter(fn($item) => !empty($item) && empty($item['_remove_'] ?? null))
                     ->values();
                 if ($items->isEmpty()) {
                     return $form->response()->error('请至少配置一个奖励');
                 }
 
-                $cleaned = $items->map(function ($item) use ($form) {
-                    $item = $this->arrayValue($item);
+                $cleaned = [];
+                foreach ($items as $item) {
                     $type = (int)$this->scalarValue($item['reward_type'] ?? 0);
                     $rewardId = (int)$this->scalarValue($item['reward_id'] ?? 0);
                     $number = max(1, (int)$this->scalarValue($item['reward_number'] ?? 1));
@@ -141,38 +138,48 @@ class RedeemVoucherController extends BaseController
                     if (!$info) {
                         return $form->response()->error('奖励不存在或类型错误');
                     }
-                    return [
+                    $cleaned[] = [
                         'reward_type' => $type,
                         'reward_id' => $rewardId,
                         'reward_name' => $info['name'],
                         'reward_image' => $info['image'],
                         'reward_number' => $number,
                     ];
+                }
+
+                $data = [
+                    'batch_no' => $voucher->batch_no ?? '',
+                    'code' => $code,
+                    'title' => $this->scalarValue($form->input('title')),
+                    'status' => (int)$this->scalarValue($form->input('status')),
+                    'user_id' => $voucher->user_id ?? 0,
+                    'claimed_at' => $voucher->claimed_at ?? null,
+                    'start_at' => null,
+                    'end_at' => $this->scalarValue($form->input('end_at')) ?: null,
+                    'remark' => $this->scalarValue($form->input('remark')),
+                    'updated_at' => now(),
+                ];
+
+                DB::transaction(function () use ($form, $voucher, $data, $cleaned) {
+                    if ($form->isEditing() && $voucher) {
+                        $voucher->fill($data);
+                        $voucher->save();
+                    } else {
+                        $data['created_at'] = now();
+                        $voucher = RedeemVoucherModel::create($data);
+                    }
+
+                    $voucher->items()->delete();
+                    foreach ($cleaned as $item) {
+                        $item['voucher_id'] = $voucher->id;
+                        $item['created_at'] = now();
+                        $item['updated_at'] = now();
+                        RedeemVoucherItemModel::create($item);
+                    }
                 });
 
-                session()->flash('redeem_voucher_items_cleaned', $cleaned->toArray());
-                $form->input('created_at', $form->isCreating() ? now() : ($this->scalarValue($form->input('created_at')) ?: now()));
-                $form->input('updated_at', now());
-            });
-
-            $form->saved(function (Form $form, $result) {
-                $items = collect(session('redeem_voucher_items_cleaned', []));
-                session()->forget('redeem_voucher_items_cleaned');
-                if ($items->isEmpty()) {
-                    return;
-                }
-                $voucherId = $form->isCreating() ? $result : $form->getKey();
-                $voucher = RedeemVoucherModel::find($voucherId);
-                if (!$voucher) {
-                    return;
-                }
-                $voucher->items()->delete();
-                $items->each(function ($item) use ($voucher) {
-                    $item['voucher_id'] = $voucher->id;
-                    $item['created_at'] = now();
-                    $item['updated_at'] = now();
-                    RedeemVoucherItemModel::create($item);
-                });
+                // 全量手动保存，直接返回，避免 Dcat 再处理 hasMany/Fluent 字段导致转换字符串报错。
+                return $form->response()->success('保存成功')->redirect('redeem_voucher_lst');
             });
 
             $this->appendRewardSelectScript($form);
